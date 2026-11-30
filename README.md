@@ -14,7 +14,7 @@ Mario Paint-style creativity and Track & Field-style short competitive events.
 
 ```bash
 npm install
-npm run dev        # http://localhost:5173
+npm run dev        # site: http://localhost:5173 · game: http://localhost:5173/play/
 ```
 
 | Command             | What it does                                        |
@@ -24,6 +24,23 @@ npm run dev        # http://localhost:5173
 | `npm run preview`   | Serve the production build                          |
 | `npm test`          | Unit + simulation tests (Vitest)                    |
 | `npm run typecheck` | TypeScript only                                     |
+
+## Website (GitHub Pages)
+
+The project website has three pages:
+
+| Page | Source | Contents |
+| ---- | ------ | -------- |
+| `/` | `index.html` | Home: about the game, screenshots, controls |
+| `/play/` | `play/index.html` | The playable game |
+| `/notes/` | `notes/index.html` + `src/site/notes.ts` | Dev log + project docs, rendered from Markdown |
+
+**Writing a dev note:** add `devlog/YYYY-MM-DD-short-title.md` (its first `# heading` is the title)
+and push. The project docs (roadmap, design, decisions…) appear automatically from the root `.md` files.
+
+**Deploying:** `.github/workflows/pages.yml` tests, builds and publishes `dist/` on every push to
+`main`. One-time setup: in the GitHub repo go to **Settings → Pages → Build and deployment → Source**
+and choose **GitHub Actions**. The site will be at `https://tinymana.github.io/skidoodle/`.
 
 Dev-only sprite/font preview: `npm run dev`, then open `/dev/sprites.html`.
 

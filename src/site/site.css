@@ -1,0 +1,88 @@
+/* Ski Doodle website — early-90s PC look: white snow, black outlines, flat colour, no gradients. */
+:root {
+  --ink: #000;
+  --snow: #fff;
+  --blue: #3020b0;
+  --sel: #c0c4f8;
+  --pink: #f860c0;
+  --yellow: #f8d800;
+  --muted: #555;
+  --mono: 'Lucida Console', 'Courier New', ui-monospace, monospace;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--snow); color: var(--ink); }
+body { font: 15px/1.55 var(--mono); }
+a { color: var(--blue); }
+img { image-rendering: pixelated; max-width: 100%; display: block; }
+
+.topbar {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+  padding: 8px 16px; border-bottom: 2px solid var(--ink); background: var(--snow);
+  position: sticky; top: 0; z-index: 2;
+}
+.brand { font-weight: bold; font-style: italic; color: var(--blue); text-decoration: none; font-size: 18px; }
+.topbar nav { display: flex; gap: 4px; flex-wrap: wrap; }
+.topbar nav a { color: var(--ink); text-decoration: none; padding: 2px 8px; border: 2px solid transparent; }
+.topbar nav a:hover, .topbar nav a:focus-visible { border-color: var(--ink); background: var(--sel); }
+
+main { max-width: 880px; margin: 0 auto; padding: 24px 16px 8px; }
+
+.window { border: 2px solid var(--ink); border-radius: 3px; background: var(--snow); margin: 0 0 24px; }
+.titlebar { margin: 0; padding: 4px 10px; font-size: 15px; background: var(--ink); color: var(--snow); }
+.window .body { padding: 12px 16px; }
+
+/* Hero */
+.hero { text-align: center; padding: 16px 0 8px; }
+.logo {
+  margin: 0; font: italic 900 clamp(48px, 12vw, 104px)/1 'Arial Black', Impact, sans-serif;
+  color: var(--blue); letter-spacing: -2px; text-shadow: 3px 3px 0 var(--ink);
+}
+.streak { display: flex; justify-content: center; margin: 6px auto 0; width: min(520px, 90%); transform: skewY(-3deg); }
+.streak span { height: 10px; flex: 1; }
+.streak .pink { background: var(--pink); }
+.streak .yellow { background: var(--yellow); flex: 2; }
+.tagline { font-size: 18px; margin: 18px 0; }
+.menu { display: inline-flex; flex-direction: column; text-align: left; padding: 8px; min-width: min(340px, 100%); }
+.menu-item { color: var(--ink); text-decoration: none; padding: 4px 10px; font-size: 17px; }
+.menu-item.selected, .menu-item:hover, .menu-item:focus-visible { background: var(--sel); outline: none; }
+.status { color: var(--muted); font-size: 13px; }
+
+.shots { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; }
+.shots figure { margin: 0 0 24px; }
+.shots figcaption { padding: 6px 10px; border-top: 2px solid var(--ink); font-size: 13px; }
+
+.keys { border-collapse: collapse; }
+.keys td { padding: 3px 16px 3px 0; vertical-align: top; }
+.keys td:first-child { font-weight: bold; white-space: nowrap; }
+.hint { color: var(--muted); }
+
+footer { text-align: center; padding: 16px; border-top: 2px solid var(--ink); margin-top: 16px; font-size: 13px; }
+
+/* Dev notes */
+.notes-layout {
+  display: grid; grid-template-columns: 260px minmax(0, 1fr); gap: 16px;
+  max-width: 1160px; margin: 0 auto; padding: 16px;
+}
+.sidebar { align-self: start; position: sticky; top: 56px; margin: 0; }
+.sidebar ul { list-style: none; margin: 0; padding: 6px; }
+.sidebar li a { display: block; padding: 3px 8px; color: var(--ink); text-decoration: none; }
+.sidebar li a:hover, .sidebar li a.active { background: var(--sel); }
+.sidebar .date { display: block; font-size: 12px; color: var(--muted); }
+.sidebar .empty { padding: 3px 8px; color: var(--muted); }
+.doc { margin: 0; }
+.markdown { overflow-wrap: anywhere; }
+.markdown h1 { margin-top: 0; font-size: 26px; color: var(--blue); }
+.markdown h2 { border-bottom: 2px solid var(--ink); padding-bottom: 2px; margin-top: 28px; }
+.markdown h3 { margin-top: 22px; }
+.markdown table { border-collapse: collapse; margin: 12px 0; display: block; overflow-x: auto; }
+.markdown th, .markdown td { border: 1px solid var(--ink); padding: 4px 8px; text-align: left; vertical-align: top; }
+.markdown th { background: var(--sel); }
+.markdown code { background: #eee; padding: 0 3px; }
+.markdown pre { background: #f2f2f2; border: 2px solid var(--ink); padding: 10px; overflow-x: auto; }
+.markdown pre code { background: none; padding: 0; }
+.markdown blockquote { margin: 12px 0; padding: 4px 12px; border-left: 4px solid var(--pink); }
+
+@media (max-width: 760px) {
+  .notes-layout { grid-template-columns: 1fr; }
+  .sidebar { position: static; }
+}

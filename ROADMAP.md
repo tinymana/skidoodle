@@ -14,6 +14,7 @@ Status key: ✅ done · 🟡 in progress / awaiting review · ⬜ not started
 - ✅ Live accuracy calculation (deterministic masks)
 - ✅ Countdown and timer
 - ✅ Completion screen (target vs. painting, stats, personal best)
+- ✅ Project website on GitHub Pages (home, play, dev notes)
 - ✅ Extras for evaluation: dev tuning panel, two steering schemes, gamepad, placeholder SFX,
   pause, collisions with trees/rocks, deterministic replay, completability test
 

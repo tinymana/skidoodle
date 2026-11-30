@@ -1,5 +1,16 @@
 # Changelog
 
+## [Unreleased]
+
+### Added
+- Project website for GitHub Pages: home page, playable game at `/play/`, and a dev-notes viewer
+  (`/notes/`) that renders the `devlog/` entries and project docs.
+- GitHub Actions workflow to test, build and deploy the site on every push to `main`.
+- First dev-log entry (Phase 1 prototype).
+
+### Changed
+- The game page moved from `/` to `/play/`.
+
 ## [0.1.0] — Phase 1 prototype
 
 ### Added

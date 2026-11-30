@@ -21,6 +21,8 @@ major design decisions.
 - Test every feature: `npm test`, `npm run build`. Use `tests/completable.test.ts`-style bot
   checks when tuning templates or physics.
 - Update CHANGELOG.md, ROADMAP.md and relevant docs with each change.
+- The website (`index.html`, `notes/`, `src/site/`) shares the game's retro look. Notable
+  milestones get a `devlog/YYYY-MM-DD-title.md` entry.
 
 ## Commands
 `npm run dev` · `npm test` · `npm run build` · `npm run typecheck`

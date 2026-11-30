@@ -35,7 +35,11 @@ src/
                  ui.ts (retro panels/bars) · sprites/ (text-authored pixel sprites)
   audio/         sfx.ts (synthesised WebAudio placeholder SFX)
   dev/           tuningPanel.ts (prototype-only live tuning)
+  site/          site.css · notes.ts (Markdown dev-notes viewer) · img/ (screenshots)
   main.ts        bootstrap, scene switching, integer canvas scaling
+index.html       website home · play/index.html (game) · notes/index.html (dev notes)
+devlog/          dated Markdown dev-log entries shown on the website
+.github/         workflows/pages.yml (test, build, deploy to GitHub Pages)
 tests/           unit, simulation, determinism and completability tests
 dev/sprites.html dev-only asset preview page
 ```
@@ -52,6 +56,13 @@ keyboard/gamepad ─► InputCollector.poll() ─► InputFrame (bitmask)
                   └─ threshold / time limit checks → phase + events (audio/FX)
 render(): snow → guide → paint layer → depth-sorted sprites → particles → HUD/overlays
 ```
+
+## Website
+
+Vite multi-page build (`vite.config.ts`): home, `/play/`, `/notes/`. `base: './'` keeps every URL
+relative so the site works under GitHub Pages' `/skidoodle/` sub-path. The notes page bundles
+`devlog/*.md` and the root docs at build time and renders them with `marked` (dev dependency,
+MIT) — no server, no runtime fetches.
 
 ## Resolution
 
