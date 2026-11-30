@@ -22,7 +22,7 @@ are easy to change.
 ### D-001 — Custom Canvas 2D engine instead of Phaser
 **Why:** the game needs pixel-exact rendering, a fixed timestep, and a simulation that runs
 unchanged on a server for validation. Phaser's physics/scene layers don't help with any of that
-and would couple the reusable skiing engine to a framework. The custom engine is ~1.5k lines.
+and would couple the reusable skiing engine to a framework. The whole Phase 1 codebase is ~2.6k lines of TypeScript.
 **Trade-off:** we build our own UI widgets and tweening. Revisit if Phase 2 UI grows heavy.
 
 ### D-002 — Single-screen arena
