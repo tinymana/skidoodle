@@ -96,8 +96,8 @@ tight turns.
 
 ## Replays (planned — D-011)
 
-The post-match gallery replays every player's run so you can watch each painting being skied,
-side by side and sped up. Built on the deterministic input logs, so a replay is exact and tiny.
+The post-match gallery replays every player's run, **one player at a time** as a reveal from
+last place to first, sped up, so you can watch each painting being skied. Built on the deterministic input logs, so a replay is exact and tiny.
 
 ## Not yet implemented (by design)
 

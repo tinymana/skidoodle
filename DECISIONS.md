@@ -16,7 +16,7 @@ are easy to change.
 | D-008 | Multiplayer service choice (Phase 3) | Open |
 | D-009 | Placeholder art authored as code; bitmap font is original | Proposed |
 | D-010 | Smiley tuned for Tier 1: 12 px brush, 6 px lines, small eyes | Proposed |
-| D-011 | Post-match replays: watch how every painting was skied | Idea approved by CD; details proposed |
+| D-011 | Post-match replays, shown one player at a time | Approved (format); speed/call-out details proposed |
 
 ---
 
@@ -84,9 +84,10 @@ wrong turns, the panicked last-second scribble and all.
 replays the exact run, so no video and no extra multiplayer bandwidth are needed. The server
 already needs these logs to validate results.
 **Proposed details (awaiting approval):**
-- Plays automatically in the gallery at 4× speed, with buttons for 1×, 2×, 4× and 8×.
-- All players play back at once in a grid, each with their name and a live accuracy counter;
-  tap/click one to watch it full-size.
+- **Approved:** replays are shown **one player at a time**, full-size, as a reveal from last
+  place to first, each with the player's name and a live accuracy counter. (A side-by-side
+  grid of all players was considered and deferred.)
+- Plays automatically at 4× speed, with buttons for 1×, 2×, 4× and 8×, plus skip to the next player.
 - Funny moments get call-outs: crashes ("WIPEOUT!"), the moment someone crossed 90%, and the
   longest stretch of stray paint.
 - Replays can be exported as a GIF (Phase 2 gallery export).

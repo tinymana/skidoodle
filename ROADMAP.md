@@ -28,7 +28,7 @@ practice mode menu · post-match gallery with export · **replays of how each pa
 ## Phase 3 — Multiplayer ⬜
 
 Private rooms · numeric PINs · 2–8 players · synchronized rounds · live progress ·
-side-by-side replays of every player in the post-match gallery ·
+replays of every player, one at a time, in the post-match gallery ·
 results · rematches · reconnection · server-validated scoring
 
 ## Phase 4 — Persistence ⬜
