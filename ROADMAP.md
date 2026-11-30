@@ -22,11 +22,13 @@ Status key: ✅ done · 🟡 in progress / awaiting review · ⬜ not started
 
 Original pixel-art assets · 8 selectable skiers · picture library (30 pictures, 5 tiers) ·
 paint & eraser stations · full title screen (menu, animated skiers, yeti) · sound & music ·
-practice mode menu · post-match gallery with export · remappable controls UI
+practice mode menu · post-match gallery with export · **replays of how each painting was skied
+(D-011)** · remappable controls UI
 
 ## Phase 3 — Multiplayer ⬜
 
 Private rooms · numeric PINs · 2–8 players · synchronized rounds · live progress ·
+side-by-side replays of every player in the post-match gallery ·
 results · rematches · reconnection · server-validated scoring
 
 ## Phase 4 — Persistence ⬜

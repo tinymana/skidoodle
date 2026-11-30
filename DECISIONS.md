@@ -16,6 +16,7 @@ are easy to change.
 | D-008 | Multiplayer service choice (Phase 3) | Open |
 | D-009 | Placeholder art authored as code; bitmap font is original | Proposed |
 | D-010 | Smiley tuned for Tier 1: 12 px brush, 6 px lines, small eyes | Proposed |
+| D-011 | Post-match replays: watch how every painting was skied | Idea approved by CD; details proposed |
 
 ---
 
@@ -74,3 +75,19 @@ bitmap font is original. All are placeholders tracked in ASSET_MANIFEST.md.
 First pass (8 px lines, 10 px brush, large filled eyes) was nearly impossible to reach 90% —
 following a line within ±1 px is too strict. Now: 6 px lines, 12 px brush (±3 px of slack for
 full credit, ±5 px before penalties), eyes small enough to fill in one swipe.
+
+### D-011 — Post-match replays (creative director's idea)
+After a round, the gallery can play back **how** each painting was made: every skier re-runs
+their round at the same time, side by side, trails appearing as they were skied, crashes,
+wrong turns, the panicked last-second scribble and all.
+**Why it's cheap:** rounds are deterministic (D-007). Each player's input log (~5 KB for 90 s)
+replays the exact run, so no video and no extra multiplayer bandwidth are needed. The server
+already needs these logs to validate results.
+**Proposed details (awaiting approval):**
+- Plays automatically in the gallery at 4× speed, with buttons for 1×, 2×, 4× and 8×.
+- All players play back at once in a grid, each with their name and a live accuracy counter;
+  tap/click one to watch it full-size.
+- Funny moments get call-outs: crashes ("WIPEOUT!"), the moment someone crossed 90%, and the
+  longest stretch of stray paint.
+- Replays can be exported as a GIF (Phase 2 gallery export).
+- The solo practice results screen gets the same replay in Phase 2, before multiplayer exists.

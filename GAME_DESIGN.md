@@ -94,6 +94,11 @@ Coordinates are arena pixels (480 × 336). Templates are validated at load
 size filled areas so one or two passes fill them at Tier 1–2. Small filled shapes demand very slow,
 tight turns.
 
+## Replays (planned — D-011)
+
+The post-match gallery replays every player's run so you can watch each painting being skied,
+side by side and sped up. Built on the deterministic input logs, so a replay is exact and tiny.
+
 ## Not yet implemented (by design)
 
 Multiplayer, title-screen menu, picture library, game modes other than practice, profiles, gallery

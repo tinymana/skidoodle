@@ -8,6 +8,9 @@
 - GitHub Actions workflow to test, build and deploy the site on every push to `main`.
 - First dev-log entry (Phase 1 prototype).
 
+### Planned
+- Post-match replays of how each painting was skied (D-011, creative director's idea).
+
 ### Changed
 - The game page moved from `/` to `/play/`.
 
