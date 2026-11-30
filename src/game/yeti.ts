@@ -8,7 +8,7 @@ import { TICK_RATE } from '../engine/loop';
 import { mulberry32 } from '../engine/rng';
 
 export interface YetiSettings {
-  /** Crossings per 90 seconds of round time (scaled to the round length). */
+  /** Yeti crossings per round, spread evenly through the time limit. */
   crossings: number;
   /** Walking speed (px/s). */
   speed: number;
@@ -56,7 +56,7 @@ export function planYetis(
   focusY: number,
 ): Yeti[] {
   const rnd = mulberry32(seed ^ 0x9e3779b9);
-  const n = Math.max(0, Math.round((s.crossings * timeLimit) / 90));
+  const n = Math.max(0, Math.round(s.crossings));
   const yetis: Yeti[] = [];
   const crossTime = (arenaW + 2 * OFFSCREEN) / Math.max(1, s.speed);
   for (let i = 0; i < n; i++) {

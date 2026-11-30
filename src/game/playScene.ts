@@ -25,6 +25,9 @@ interface Particle {
   life: number;
 }
 
+/** Total 3-2-1 countdown time (0.6 s per beat). */
+const COUNTDOWN_SECONDS = 1.8;
+
 let skierSprites: SkierSprites | null = null;
 let propSprites: ReturnType<typeof buildPropSprites> | null = null;
 let yetiSprites: YetiSprites | null = null;
@@ -55,7 +58,7 @@ export class PlayScene {
       score: settings.score,
       threshold: template.threshold ?? settings.threshold,
       timeLimit: settings.timeLimit || template.timeLimit,
-      countdown: 3,
+      countdown: COUNTDOWN_SECONDS,
       freeColorCycle: true,
       brushWidth: settings.brushWidth || undefined,
       // A fresh seed each practice round; multiplayer/daily rounds will share a seed.
@@ -321,11 +324,11 @@ export class PlayScene {
   }
 
   private drawCountdown(ctx: CanvasRenderingContext2D): void {
-    const n = Math.ceil(this.round.countdownRemaining);
+    const n = this.round.countdownNumber;
     drawPanel(ctx, 80, 60, 320, 62);
     drawTextAligned(ctx, `Paint the ${this.template.name}!`, 240, 70, 'center', '#000', 2);
     drawTextAligned(ctx, `Reach ${Math.round(this.round.config.threshold * 100)}% accuracy to finish`, 240, 92, 'center', '#404040');
-    drawTextAligned(ctx, 'E paint on/off · Space jump · Shift brake', 240, 104, 'center', '#808080');
+    drawTextAligned(ctx, 'Paint starts OFF: press E to paint · Space jump', 240, 104, 'center', '#3858e8');
     drawTextOutlined(ctx, String(n), 240, 140, 'center', '#e8202a', '#000', 6);
   }
 

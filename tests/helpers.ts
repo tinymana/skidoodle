@@ -14,8 +14,8 @@ export function config(overrides: Partial<RoundConfig> = {}): RoundConfig {
     ski: { ...DEFAULT_SKI_PARAMS },
     score: { ...DEFAULT_SCORE_PARAMS },
     threshold: 0.9,
-    timeLimit: 90,
-    countdown: 3,
+    timeLimit: 60,
+    countdown: 1.8,
     freeColorCycle: true,
     seed: 1,
     // Yetis off by default so physics/painting tests are isolated; yeti tests opt in.

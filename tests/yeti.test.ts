@@ -20,7 +20,16 @@ function playIdle(r: Round): string[] {
 }
 
 describe('yeti crossings', () => {
-  it('plans 2 crossings per 90 s, spread through the round, after a quiet start', () => {
+  it('plans 2 crossings in a 60 s round, both early enough to fully cross', () => {
+    for (let seed = 1; seed < 50; seed++) {
+      const ys = planYetis(seed, DEFAULT_YETI, 60, ARENA_WIDTH, ARENA_HEIGHT, 240, 168);
+      expect(ys).toHaveLength(2);
+      expect(ys[0].enterTick).toBeGreaterThanOrEqual(10 * TICK_RATE);
+      expect(ys[1].enterTick).toBeLessThan(56 * TICK_RATE);
+    }
+  });
+
+  it('plans 2 crossings per round, spread through the round, after a quiet start', () => {
     for (let seed = 1; seed < 50; seed++) {
       const ys = planYetis(seed, DEFAULT_YETI, 90, ARENA_WIDTH, ARENA_HEIGHT, 240, 168);
       expect(ys).toHaveLength(2);

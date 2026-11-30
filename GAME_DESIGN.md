@@ -7,16 +7,17 @@ Living design document. Approved mechanics must not change silently: propose cha
 
 1. **Painting with your skis must be fun.** Immediate, satisfying, slightly chaotic.
 2. **Speed vs. accuracy.** Going fast widens your turns and wobbles your lines.
-3. **Short, replayable, competitive.** 90-second rounds, instant retry, records.
+3. **Short, replayable, competitive.** 60-second rounds, instant retry, records.
 4. **Early-90s PC look.** White snow, tiny outlined sprites, bitmap text, bright crayon colours.
 
 ## Core loop (Speed Sketch, Phase 1 = solo practice)
 
 1. Target picture shown as a faint dithered guide on the snow canvas.
-2. 3-second countdown (beeps), then GO.
+2. Quick 3-2-1 countdown (1.8 s, a beep per number), then GO. **Paint starts off**: press E
+   where you want your first stroke to begin.
 3. Ski over the guide to paint it. Live accuracy + timer in the HUD.
 4. Reach the threshold (default **90%**) → finished; your time is recorded.
-5. Otherwise the round ends at the time limit (default **90 s**).
+5. Otherwise the round ends at the time limit (smiley: **60 s**; each template sets its own).
 6. Results panel: target vs. your painting, time, accuracy, coverage, stray paint, best time.
 
 ## Skiing (implemented)
@@ -39,7 +40,7 @@ All values are tunable live in the dev tuning panel (`` ` ``) and defined in `sr
 ## Painting (implemented)
 
 - The skis lay a continuous trail (stamped along the path every half cell — no gaps at any speed).
-- **E** toggles paint; jumping never paints. A dotted brush ring shows where you'd paint while off/airborne.
+- Paint starts **off** each round. **E** toggles paint; jumping never paints. A dotted brush ring shows where you'd paint while off/airborne.
 - 8 colours: red, blue, green, yellow, orange, purple, pink, black. **Q** cycles them in practice.
 - Brush width comes from the template (smiley: 12 px), adjustable in the tuning panel.
 - Trails stay for the whole round. Paint later in the round overwrites earlier paint.
@@ -96,11 +97,11 @@ tight turns.
 
 ## Yeti crossings (implemented — D-012)
 
-Twice per 90-second round (never in the first 10 s) a yeti walks straight across the arena,
+Twice per round (never in the first 10 s) a yeti walks straight across the arena,
 aimed through the picture. A blinking **YETI!** marker and a growl show where it will appear
 1.5 s ahead. Touching it knocks you over (same crash recovery as trees, plus a ROAR!); it can't
 be jumped. Timing and paths come from the round seed, so every player in a round sees the same
-yeti. The results screen counts **Yeti wipeouts**. Tunable: crossings per 90 s, walking speed.
+yeti. The results screen counts **Yeti wipeouts**. Tunable: crossings per round, walking speed.
 
 ## Replays (planned — D-011)
 

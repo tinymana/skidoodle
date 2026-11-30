@@ -8,6 +8,11 @@
   1.5 s ahead, ROAR! on contact, and a "Yeti wipeouts" stat. Tunable in the dev panel.
 - Rounds now carry a seed (part of replays and future multiplayer/daily rounds).
 - Generic moving-hazard collisions in the skiing engine.
+
+### Changed
+- Smiley round shortened from 90 s to 60 s; 3-2-1 countdown sped up from 3 s to 1.8 s (D-013).
+- Paint now starts off each round; press E to begin painting (D-013).
+- Yeti crossings are now set per round (default 2) instead of per 90 s.
 - Project website for GitHub Pages: home page, playable game at `/play/`, and a dev-notes viewer
   (`/notes/`) that renders the `devlog/` entries and project docs.
 - GitHub Actions workflow to test, build and deploy the site on every push to `main`.

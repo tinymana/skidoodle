@@ -2,7 +2,7 @@
   "id": "smiley",
   "name": "Smiley Face",
   "tier": 1,
-  "timeLimit": 90,
+  "timeLimit": 60,
   "brushWidth": 12,
   "tolerance": 8,
   "colors": [

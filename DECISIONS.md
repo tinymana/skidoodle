@@ -21,6 +21,7 @@ are easy to change.
 | D-010 | Smiley tuned for Tier 1: 12 px brush, 6 px lines, small eyes | Approved (2026-11-30) |
 | D-011 | Post-match replays, shown one player at a time | Approved (format); speed/call-out details proposed |
 | D-012 | Yeti crossings in every round (seeded, identical for all players) | Approved (2026-11-30) |
+| D-013 | Shorter rounds: 60 s smiley, 1.8 s countdown, paint starts off | Approved (2026-11-30) |
 
 ---
 
@@ -104,7 +105,15 @@ you're knocked over (it can't be jumped). It disrupts you mid-drawing; it does *
 - **Every round, every mode** (CD decision), including standard Speed Sketch and record attempts.
 - **Fair and deterministic:** timing and paths come from the round seed, so in multiplayer every
   player meets the same yeti at the same moment on the same path. Daily Doodle uses a date seed.
-- Defaults: 2 crossings per 90 s (never in the first 10 s), walking 55 px/s (a third of top
+- Defaults: 2 crossings per round (never in the first 10 s), walking 55 px/s (a third of top
   speed), a blinking **YETI!** marker plus a growl **1.5 s before** it appears at that edge.
 - Balance check: a non-dodging autopilot circling the face for 90 s got wiped out in 9 of 30
   seeded rounds, so it's a real but avoidable threat. Tunable in the dev panel.
+
+### D-013 — Shorter rounds; paint starts off (creative director's feedback)
+- The 90 s round felt way too long. The smiley's time limit is now **60 s** (each template still
+  sets its own; the brief's 90 s default is superseded for Tier 1).
+- The 3-2-1 countdown now takes **1.8 s** (0.6 s per number) instead of 3 s.
+- Yetis stay at **2 crossings per round** (previously "per 90 s") so a shorter round keeps both.
+- **Paint starts off.** Players press E where they want their first stroke, instead of leaving
+  a stray line from the start position.

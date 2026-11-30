@@ -28,7 +28,7 @@ export interface RoundConfig {
   threshold: number;
   /** Round length in seconds (defaults to template suggestion). */
   timeLimit: number;
-  /** Countdown length in seconds. */
+  /** Total length of the 3-2-1 countdown in seconds (three equal beats). */
   countdown: number;
   /** Practice mode allows free colour cycling (Q). */
   freeColorCycle: boolean;
@@ -56,7 +56,8 @@ export class Round {
   tick = 0;
   /** Ticks of actual play (timer). */
   playTicks = 0;
-  paintOn = true;
+  /** Paint starts OFF: players choose where their first stroke begins (press E). */
+  paintOn = false;
   color: number;
   finishTick: number | null = null;
   bestAccuracy = 0;
@@ -92,6 +93,11 @@ export class Round {
     return Math.max(0, this.countdownTicks - this.tick) / TICK_RATE;
   }
 
+  /** The number to show during the countdown: 3, 2, 1. */
+  get countdownNumber(): number {
+    return beatOf(this.countdownTicks - this.tick, this.countdownTicks);
+  }
+
   get elapsedSeconds(): number {
     return this.playTicks / TICK_RATE;
   }
@@ -112,7 +118,7 @@ export class Round {
       const before = this.countdownTicks - this.tick;
       this.tick++;
       const after = this.countdownTicks - this.tick;
-      if (before > 0 && Math.ceil(before / TICK_RATE) !== Math.ceil(after / TICK_RATE) && after > 0) {
+      if (before > 0 && after > 0 && beatOf(before, this.countdownTicks) !== beatOf(after, this.countdownTicks)) {
         this.events.push('countdownBeep');
       }
       if (this.tick === 1) this.events.push('countdownBeep');
@@ -190,4 +196,12 @@ function pictureCentre(m: TargetMasks): { x: number; y: number } {
   }
   if (x1 < x0) return { x: ARENA_WIDTH / 2, y: ARENA_HEIGHT / 2 };
   return { x: ((x0 + x1 + 1) / 2) * CELL, y: ((y0 + y1 + 1) / 2) * CELL };
+}
+
+const COUNTDOWN_BEATS = 3;
+
+/** Which countdown beat (3, 2, 1) a number of remaining ticks falls in. */
+function beatOf(remainingTicks: number, totalTicks: number): number {
+  if (remainingTicks <= 0) return 0;
+  return Math.ceil((remainingTicks * COUNTDOWN_BEATS) / totalTicks);
 }

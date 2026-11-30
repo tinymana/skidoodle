@@ -5,17 +5,20 @@ import { replayRound, Round } from '../src/game/round';
 import { config, DIRS, hashBytes } from './helpers';
 
 describe('round flow', () => {
-  it('runs a 3-second countdown with beeps before play', () => {
+  it('runs a quick 3-2-1 countdown (1.8 s) with a beep per number before play', () => {
     const r = new Round(config());
     let beeps = 0;
     let ticks = 0;
+    const shown: number[] = [];
     while (r.phase === 'countdown') {
+      if (!shown.includes(r.countdownNumber)) shown.push(r.countdownNumber);
       r.step(DIRS.S);
       ticks++;
       beeps += r.events.filter((e) => e === 'countdownBeep').length;
     }
-    expect(ticks).toBe(180);
+    expect(ticks).toBe(108);
     expect(beeps).toBe(3);
+    expect(shown).toEqual([3, 2, 1]);
     expect(r.events).toContain('go');
     // No movement during countdown.
     expect(r.skier.x).toBe(r.config.template.spawn.x);
@@ -34,7 +37,7 @@ describe('round flow', () => {
     const r = new Round(config({ countdown: 0.1 }));
     while (r.phase === 'countdown') r.step(0);
     const painted = () => r.grid.cells.reduce((n, v) => n + (v ? 1 : 0), 0);
-    r.step(DIRS.N | Btn.TogglePaint); // paint off
+    expect(r.paintOn).toBe(false); // paint starts off
     for (let i = 0; i < 30; i++) r.step(DIRS.N);
     expect(painted()).toBe(0);
     r.step(DIRS.N | Btn.TogglePaint); // paint on

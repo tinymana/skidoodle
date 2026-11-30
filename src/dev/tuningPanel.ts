@@ -36,7 +36,7 @@ const FIELDS: Field[] = [
   ski('jumpTime', 'Jump airtime (s)', 0.2, 1.5, 0.05),
   ski('crashTime', 'Crash recovery (s)', 0.2, 3, 0.1),
   {
-    label: 'Yeti crossings per 90 s',
+    label: 'Yeti crossings per round',
     get: (s) => s.yeti.crossings,
     set: (s, v) => (s.yeti.crossings = v),
     min: 0,
