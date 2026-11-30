@@ -8,10 +8,30 @@ export interface Obstacle {
   y: number;
 }
 
+/** A moving hazard (e.g. a yeti). Cannot be jumped over. */
+export interface Mover {
+  x: number;
+  y: number;
+  radius: number;
+}
+
 export interface Arena {
   width: number;
   height: number;
   obstacles: readonly Obstacle[];
+  /** Moving hazards, updated by the game each tick. */
+  movers?: readonly Mover[];
+}
+
+export function hitMover(x: number, y: number, movers: readonly Mover[] | undefined): Mover | null {
+  if (!movers) return null;
+  for (const m of movers) {
+    const r = m.radius + SKIER_RADIUS;
+    const dx = x - m.x;
+    const dy = y - m.y;
+    if (dx * dx + dy * dy < r * r) return m;
+  }
+  return null;
 }
 
 /** Collision radius at the base of each obstacle (world px). */

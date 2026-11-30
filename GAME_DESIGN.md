@@ -94,6 +94,14 @@ Coordinates are arena pixels (480 × 336). Templates are validated at load
 size filled areas so one or two passes fill them at Tier 1–2. Small filled shapes demand very slow,
 tight turns.
 
+## Yeti crossings (implemented — D-012)
+
+Twice per 90-second round (never in the first 10 s) a yeti walks straight across the arena,
+aimed through the picture. A blinking **YETI!** marker and a growl show where it will appear
+1.5 s ahead. Touching it knocks you over (same crash recovery as trees, plus a ROAR!); it can't
+be jumped. Timing and paths come from the round seed, so every player in a round sees the same
+yeti. The results screen counts **Yeti wipeouts**. Tunable: crossings per 90 s, walking speed.
+
 ## Replays (planned — D-011)
 
 The post-match gallery replays every player's run, **one player at a time** as a reveal from

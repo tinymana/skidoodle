@@ -10,7 +10,7 @@
 import { Btn, type InputFrame } from '../engine/input';
 import { TICK_DT } from '../engine/loop';
 import { clamp, dcos, dsin, PI, wrapAngle } from '../engine/dmath';
-import { type Arena, hitObstacle, SKIER_RADIUS } from './collision';
+import { type Arena, hitMover, hitObstacle, SKIER_RADIUS } from './collision';
 import type { SkiParams } from './params';
 
 export type SkierMode = 'ski' | 'air' | 'crashed';
@@ -32,7 +32,7 @@ export interface SkierState {
   events: SkierEvent[];
 }
 
-export type SkierEvent = 'jump' | 'land' | 'crash' | 'recover' | 'wall';
+export type SkierEvent = 'jump' | 'land' | 'crash' | 'recover' | 'wall' | 'hitMover';
 
 export function createSkier(x: number, y: number, heading = PI / 2): SkierState {
   return { x, y, vx: 0, vy: 0, heading, mode: 'ski', modeTicks: 0, graceTicks: 0, braking: false, events: [] };
@@ -142,7 +142,9 @@ export function stepSkier(s: SkierState, input: InputFrame, p: SkiParams, arena:
   if (hitWall) s.events.push('wall');
 
   if (s.graceTicks === 0) {
-    const hit = hitObstacle(s.x, s.y, s.mode === 'air', arena.obstacles);
+    const mover = hitMover(s.x, s.y, arena.movers);
+    const hit = mover ?? hitObstacle(s.x, s.y, s.mode === 'air', arena.obstacles);
+    if (mover) s.events.push('hitMover');
     if (hit) {
       s.mode = 'crashed';
       s.modeTicks = ticks(p.crashTime);

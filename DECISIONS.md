@@ -1,22 +1,26 @@
 # Ski Doodle — Decision Log
 
+Phase 1 skiing and painting were approved on 2026-11-30 (Point steering, 90% threshold,
+scoring formula locked in as defaults).
+
 Status: **Proposed** (awaiting creative-director approval) · **Approved** · **Superseded**.
 Proposed decisions are implemented as defaults so they can be evaluated in the prototype, but
 are easy to change.
 
 | ID    | Decision | Status |
 | ----- | -------- | ------ |
-| D-001 | Custom Canvas 2D engine instead of Phaser | Proposed |
-| D-002 | Single-screen arena (480 × 336), no camera scrolling | Proposed |
-| D-003 | Default steering = "Point" (keys name a direction); "Carve" available for comparison | Proposed |
-| D-004 | Accuracy = correct / (required + 0.5 × stray), with a neutral tolerance band | Proposed |
-| D-005 | Flat snow canvas (no slope/gravity) | Proposed |
-| D-006 | Trees crash; rocks and small trees can be jumped; walls bounce | Proposed |
-| D-007 | Deterministic simulation with input-log replay | Proposed |
+| D-001 | Custom Canvas 2D engine instead of Phaser | Approved (2026-11-30) |
+| D-002 | Single-screen arena (480 × 336), no camera scrolling | Approved (2026-11-30) |
+| D-003 | Default steering = "Point" (keys name a direction); "Carve" available for comparison | Approved (2026-11-30) |
+| D-004 | Accuracy = correct / (required + 0.5 × stray), with a neutral tolerance band | Approved (2026-11-30) |
+| D-005 | Flat snow canvas (no slope/gravity) | Approved (2026-11-30) |
+| D-006 | Trees crash; rocks and small trees can be jumped; walls bounce | Approved (2026-11-30) |
+| D-007 | Deterministic simulation with input-log replay | Approved (2026-11-30) |
 | D-008 | Multiplayer service choice (Phase 3) | Open |
-| D-009 | Placeholder art authored as code; bitmap font is original | Proposed |
-| D-010 | Smiley tuned for Tier 1: 12 px brush, 6 px lines, small eyes | Proposed |
+| D-009 | Placeholder art authored as code; bitmap font is original | Approved (2026-11-30) |
+| D-010 | Smiley tuned for Tier 1: 12 px brush, 6 px lines, small eyes | Approved (2026-11-30) |
 | D-011 | Post-match replays, shown one player at a time | Approved (format); speed/call-out details proposed |
+| D-012 | Yeti crossings in every round (seeded, identical for all players) | Approved (2026-11-30) |
 
 ---
 
@@ -92,3 +96,15 @@ already needs these logs to validate results.
   longest stretch of stray paint.
 - Replays can be exported as a GIF (Phase 2 gallery export).
 - The solo practice results screen gets the same replay in Phase 2, before multiplayer exists.
+
+### D-012 — Yeti crossings in every round (creative director's idea)
+At random moments a yeti stomps straight across the canvas, through the picture. Touch it and
+you're knocked over (it can't be jumped). It disrupts you mid-drawing; it does **not** erase paint
+(erasing stays reserved for Yeti Mayhem).
+- **Every round, every mode** (CD decision), including standard Speed Sketch and record attempts.
+- **Fair and deterministic:** timing and paths come from the round seed, so in multiplayer every
+  player meets the same yeti at the same moment on the same path. Daily Doodle uses a date seed.
+- Defaults: 2 crossings per 90 s (never in the first 10 s), walking 55 px/s (a third of top
+  speed), a blinking **YETI!** marker plus a growl **1.5 s before** it appears at that edge.
+- Balance check: a non-dodging autopilot circling the face for 90 s got wiped out in 9 of 30
+  seeded rounds, so it's a real but avoidable threat. Tunable in the dev panel.

@@ -2,7 +2,7 @@
 
 Status key: ✅ done · 🟡 in progress / awaiting review · ⬜ not started
 
-## Phase 1 — Core prototype 🟡 (awaiting creative-director review)
+## Phase 1 — Core prototype ✅ (approved 2026-11-30)
 
 - ✅ Snow canvas (single-screen arena)
 - ✅ One playable skier (8 directions, crash, jump)
@@ -14,11 +14,12 @@ Status key: ✅ done · 🟡 in progress / awaiting review · ⬜ not started
 - ✅ Live accuracy calculation (deterministic masks)
 - ✅ Countdown and timer
 - ✅ Completion screen (target vs. painting, stats, personal best)
+- ✅ Yeti crossings mid-round (D-012, added at CD request)
 - ✅ Project website on GitHub Pages (home, play, dev notes)
 - ✅ Extras for evaluation: dev tuning panel, two steering schemes, gamepad, placeholder SFX,
   pause, collisions with trees/rocks, deterministic replay, completability test
 
-## Phase 2 — Arcade experience ⬜
+## Phase 2 — Arcade experience 🟡 (next)
 
 Original pixel-art assets · 8 selectable skiers · picture library (30 pictures, 5 tiers) ·
 paint & eraser stations · full title screen (menu, animated skiers, yeti) · sound & music ·
@@ -38,5 +39,5 @@ Daily Doodle · achievements · cosmetic unlocks
 
 ## Phase 5 — Expansion ⬜
 
-Yeti Mayhem · Freestyle (with voting) · Precision · Mystery Doodle · tournaments ·
+Yeti Mayhem (chasing, paint-erasing yetis; basic crossings already exist) · Freestyle (with voting) · Precision · Mystery Doodle · tournaments ·
 seasonal picture packs · additional environments

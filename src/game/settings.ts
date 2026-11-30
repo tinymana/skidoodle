@@ -1,10 +1,12 @@
 /** Live-tunable prototype settings, persisted in localStorage. */
 import { DEFAULT_SCORE_PARAMS, type ScoreParams } from '../paint/scoring';
 import { DEFAULT_SKI_PARAMS, type SkiParams } from '../ski/params';
+import { DEFAULT_YETI, type YetiSettings } from './yeti';
 
 export interface GameSettings {
   ski: SkiParams;
   score: ScoreParams;
+  yeti: YetiSettings;
   /** Accuracy needed to finish a Speed Sketch round. */
   threshold: number;
   /** Brush width override (world px); 0 = use template value. */
@@ -16,6 +18,7 @@ export interface GameSettings {
 export const DEFAULT_SETTINGS: GameSettings = {
   ski: { ...DEFAULT_SKI_PARAMS },
   score: { ...DEFAULT_SCORE_PARAMS },
+  yeti: { ...DEFAULT_YETI },
   threshold: 0.9,
   brushWidth: 0,
   timeLimit: 0,
@@ -39,6 +42,7 @@ export function loadSettings(): GameSettings {
     const saved = JSON.parse(raw) as Partial<GameSettings>;
     Object.assign(s.ski, saved.ski ?? {});
     Object.assign(s.score, saved.score ?? {});
+    Object.assign(s.yeti, saved.yeti ?? {});
     for (const k of ['threshold', 'brushWidth', 'timeLimit'] as const) {
       if (typeof saved[k] === 'number') s[k] = saved[k]!;
     }

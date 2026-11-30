@@ -4,6 +4,7 @@ import { DEFAULT_SKI_PARAMS } from '../src/ski/params';
 import type { RoundConfig } from '../src/game/round';
 import type { PictureTemplate } from '../src/templates/types';
 import smiley from '../src/templates/data/smiley.json';
+import { DEFAULT_YETI } from '../src/game/yeti';
 
 export const SMILEY = smiley as PictureTemplate;
 
@@ -16,6 +17,9 @@ export function config(overrides: Partial<RoundConfig> = {}): RoundConfig {
     timeLimit: 90,
     countdown: 3,
     freeColorCycle: true,
+    seed: 1,
+    // Yetis off by default so physics/painting tests are isolated; yeti tests opt in.
+    yeti: { ...DEFAULT_YETI, crossings: 0 },
     ...overrides,
   };
 }

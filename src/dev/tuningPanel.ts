@@ -36,6 +36,22 @@ const FIELDS: Field[] = [
   ski('jumpTime', 'Jump airtime (s)', 0.2, 1.5, 0.05),
   ski('crashTime', 'Crash recovery (s)', 0.2, 3, 0.1),
   {
+    label: 'Yeti crossings per 90 s',
+    get: (s) => s.yeti.crossings,
+    set: (s, v) => (s.yeti.crossings = v),
+    min: 0,
+    max: 6,
+    step: 1,
+  },
+  {
+    label: 'Yeti speed',
+    get: (s) => s.yeti.speed,
+    set: (s, v) => (s.yeti.speed = v),
+    min: 20,
+    max: 150,
+    step: 5,
+  },
+  {
     label: 'Brush width (0 = template)',
     get: (s) => s.brushWidth,
     set: (s, v) => (s.brushWidth = v),
@@ -117,6 +133,7 @@ export function createTuningPanel(settings: GameSettings): { toggle(): void } {
       const d = structuredClone(DEFAULT_SETTINGS);
       Object.assign(settings.ski, d.ski);
       Object.assign(settings.score, d.score);
+      Object.assign(settings.yeti, d.yeti);
       settings.threshold = d.threshold;
       settings.brushWidth = d.brushWidth;
       settings.timeLimit = d.timeLimit;
@@ -127,7 +144,7 @@ export function createTuningPanel(settings: GameSettings): { toggle(): void } {
     copy.textContent = 'Copy JSON';
     copy.addEventListener('click', () => void navigator.clipboard?.writeText(JSON.stringify(settings, null, 2)));
     const note = document.createElement('p');
-    note.textContent = 'Brush/threshold/physics apply live; time limit applies next round.';
+    note.textContent = 'Brush/threshold/physics/yeti speed apply live; time limit and yeti count apply next round.';
     el.append(reset, copy, note);
   };
   render();

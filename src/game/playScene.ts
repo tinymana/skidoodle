@@ -7,10 +7,12 @@ import { drawText, drawTextAligned, drawTextOutlined } from '../render/font';
 import { PaintLayer, renderGuide, renderTargetThumb } from '../render/paintLayer';
 import { buildPropSprites } from '../render/sprites/props';
 import { buildSkierSprites, type SkierSprites } from '../render/sprites/skier';
+import { buildYetiSprites, type YetiSprites } from '../render/sprites/yeti';
 import { drawSprite } from '../render/sprites/sprite';
 import { drawBar, drawPanel, formatTime } from '../render/ui';
 import { facing8, speedOf } from '../ski/physics';
 import type { PictureTemplate } from '../templates/types';
+import type { Yeti } from './yeti';
 import { ARENA_HEIGHT, ARENA_WIDTH, HUD_HEIGHT, SCREEN_WIDTH } from './constants';
 import { Round } from './round';
 import { type GameSettings, loadBest, type PersonalBest, saveBest } from './settings';
@@ -25,6 +27,7 @@ interface Particle {
 
 let skierSprites: SkierSprites | null = null;
 let propSprites: ReturnType<typeof buildPropSprites> | null = null;
+let yetiSprites: YetiSprites | null = null;
 
 export class PlayScene {
   readonly round: Round;
@@ -38,6 +41,8 @@ export class PlayScene {
   private best: PersonalBest | null;
   private newRecord = false;
   private shake = 0;
+  /** Render-only: frames left of the yeti's roar pose / ROAR! bubble. */
+  private roarFrames = 0;
 
   constructor(
     readonly template: PictureTemplate,
@@ -53,12 +58,16 @@ export class PlayScene {
       countdown: 3,
       freeColorCycle: true,
       brushWidth: settings.brushWidth || undefined,
+      // A fresh seed each practice round; multiplayer/daily rounds will share a seed.
+      seed: (Math.random() * 0x7fffffff) | 0,
+      yeti: settings.yeti, // shared reference: speed tunes live
     });
     this.paint = new PaintLayer(this.round.grid);
     this.guide = renderGuide(this.round.masks);
     this.targetThumb = renderTargetThumb(this.round.masks, 0.25);
     skierSprites ??= buildSkierSprites();
     propSprites ??= buildPropSprites();
+    yetiSprites ??= buildYetiSprites();
     this.best = loadBest(template.id);
   }
 
@@ -88,6 +97,12 @@ export class PlayScene {
       else if (e === 'paintOn') this.sfx.paintOn();
       else if (e === 'paintOff') this.sfx.paintOff();
       else if (e === 'color') this.sfx.color();
+      else if (e === 'yetiWarn') this.sfx.growl();
+      else if (e === 'yetiHit') {
+        this.sfx.roar();
+        this.roarFrames = 50;
+        this.shake = 14;
+      }
     }
     for (const e of r.skier.events) {
       if (e === 'jump') this.sfx.jump();
@@ -102,6 +117,7 @@ export class PlayScene {
     const sp = speedOf(r.skier) / r.config.ski.maxSpeed;
     this.sfx.setScrape(r.phase === 'playing' && r.skier.mode === 'ski' ? sp : 0, r.skier.braking);
     if (this.shake > 0) this.shake--;
+    if (this.roarFrames > 0) this.roarFrames--;
   }
 
   private onEnd(): void {
@@ -180,10 +196,14 @@ export class PlayScene {
       y: o.y,
       draw: () => drawSprite(ctx, propSprites![o.kind], o.x, o.y),
     }));
+    for (const y of r.yetis) {
+      if (y.phase === 'walking') items.push({ y: y.y, draw: () => this.drawYeti(ctx, y) });
+    }
     items.push({ y: s.y, draw: () => this.drawSkier(ctx) });
     items.sort((a, b) => a.y - b.y);
     for (const it of items) it.draw();
 
+    for (const y of r.yetis) if (y.phase === 'warning') this.drawYetiWarning(ctx, y.warnX, y.warnY);
     ctx.fillStyle = '#a8b8d0';
     for (const p of this.particles) ctx.fillRect(Math.round(p.x), Math.round(p.y), 1, 1);
     ctx.restore();
@@ -227,6 +247,27 @@ export class PlayScene {
       ctx.fillRect(Math.round(s.x) - 3, Math.round(s.y), 6, 4);
     }
     drawSprite(ctx, sp.dirs[facing8(s.heading)], s.x, s.y - lift);
+  }
+
+  private drawYeti(ctx: CanvasRenderingContext2D, y: Yeti): void {
+    const ys = yetiSprites!;
+    const left = y.dx < 0;
+    let sprite;
+    if (this.roarFrames > 0) sprite = left ? ys.roarLeft : ys.roarRight;
+    else sprite = (left ? ys.left : ys.right)[Math.floor(this.frame / 10) % 2];
+    drawSprite(ctx, sprite, y.x, y.y);
+    if (this.roarFrames > 0) {
+      drawPanel(ctx, Math.round(y.x) - 22, Math.round(y.y) - 42, 44, 14);
+      drawTextAligned(ctx, 'ROAR!', Math.round(y.x), Math.round(y.y) - 38, 'center', '#e8202a');
+    }
+  }
+
+  private drawYetiWarning(ctx: CanvasRenderingContext2D, x: number, y: number): void {
+    if (Math.floor(this.frame / 8) % 2) return;
+    const bx = Math.round(Math.min(ARENA_WIDTH - 44, Math.max(4, x - 20)));
+    const by = Math.round(Math.min(ARENA_HEIGHT - 18, Math.max(4, y - 7)));
+    drawPanel(ctx, bx, by, 40, 14, '#f8d800');
+    drawTextAligned(ctx, 'YETI!', bx + 20, by + 4, 'center', '#000');
   }
 
   private drawBrushRing(ctx: CanvasRenderingContext2D, x: number, y: number, radius: number, color: string): void {
@@ -323,6 +364,7 @@ export class PlayScene {
       ['Accuracy', `${(sc.accuracy * 100).toFixed(1)}%`],
       ['Picture covered', `${(sc.coverage * 100).toFixed(1)}%`],
       ['Stray paint', `${sc.stray} cells`],
+      ['Yeti wipeouts', String(r.yetiHits)],
       ['Best time', this.best?.time !== undefined ? formatTime(this.best.time) : '--'],
     ];
     rows.forEach(([k, v], i) => {
@@ -331,7 +373,7 @@ export class PlayScene {
     });
     if (this.newRecord) {
       const blink = this.frame % 40 < 28;
-      if (blink) drawTextAligned(ctx, '* NEW PERSONAL RECORD! *', 240, ly + 58, 'center', '#f860c0');
+      if (blink) drawTextAligned(ctx, '* NEW PERSONAL RECORD! *', 240, ly + 70, 'center', '#f860c0');
     }
     drawTextAligned(ctx, 'Enter/R ski again · Esc menu', 240, y + h - 14, 'center', '#404040');
   }

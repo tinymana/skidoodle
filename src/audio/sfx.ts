@@ -97,6 +97,17 @@ export class Sfx {
     src.start(t);
   }
 
+  /** Low warning growl as a yeti approaches. */
+  growl(): void {
+    this.tone(90, 0.7, 'sawtooth', 0.25, 0, 70);
+    this.noise(0.6, 300, 0.25);
+  }
+  /** The yeti got you. */
+  roar(): void {
+    this.tone(140, 0.5, 'sawtooth', 0.35, 0, 60);
+    this.tone(210, 0.4, 'square', 0.2, 0.05, 90);
+    this.noise(0.5, 700, 0.4);
+  }
   countdown(): void { this.tone(440, 0.15); }
   go(): void { this.tone(880, 0.35); }
   jump(): void { this.tone(300, 0.15, 'square', 0.2, 0, 700); }

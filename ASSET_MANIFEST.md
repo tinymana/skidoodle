@@ -12,6 +12,8 @@ Master visual reference: `public/reference/title-reference.png` (supplied by the
 | 5×7 bitmap font (A–Z, a–z, 0–9, punctuation) | `src/render/font.ts` | Original |
 | Logo | `src/game/titleScene.ts` | Bitmap-font text + painted streak; to be replaced |
 | Paint palette (8 colours + shades + guide tints) | `src/paint/palette.ts` | |
+| Yeti: 2 walk frames + roar (22×26), mirrored | `src/render/sprites/yeti.ts` | Comedic placeholder |
+| SFX: yeti growl (warning), yeti roar (hit) | `src/audio/sfx.ts` | Synthesised |
 | SFX: countdown, go, jump, land, crash, wall bonk, paint on/off, colour, finish jingle, record fanfare, time-up, ski scrape | `src/audio/sfx.ts` | Synthesised at runtime (WebAudio), no samples |
 
 ## Required production artwork (Phase 2+)

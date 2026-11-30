@@ -3,6 +3,11 @@
 ## [Unreleased]
 
 ### Added
+- Yeti crossings: twice per 90 s round a yeti walks through the picture; touching it knocks you
+  over. Seeded and deterministic (same yeti for every player), with a YETI! warning and growl
+  1.5 s ahead, ROAR! on contact, and a "Yeti wipeouts" stat. Tunable in the dev panel.
+- Rounds now carry a seed (part of replays and future multiplayer/daily rounds).
+- Generic moving-hazard collisions in the skiing engine.
 - Project website for GitHub Pages: home page, playable game at `/play/`, and a dev-notes viewer
   (`/notes/`) that renders the `devlog/` entries and project docs.
 - GitHub Actions workflow to test, build and deploy the site on every push to `main`.

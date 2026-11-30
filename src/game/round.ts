@@ -7,15 +7,16 @@
 import { Btn, type InputFrame } from '../engine/input';
 import { TICK_RATE } from '../engine/loop';
 import { PI } from '../engine/dmath';
-import { PaintGrid } from '../paint/grid';
+import { CELL, PaintGrid } from '../paint/grid';
 import { colorIndex, PAINT_COLORS } from '../paint/palette';
 import { Scorer, type ScoreParams, type ScoreSnapshot } from '../paint/scoring';
-import type { Arena } from '../ski/collision';
+import type { Arena, Mover } from '../ski/collision';
 import type { SkiParams } from '../ski/params';
 import { createSkier, skisOnSnow, type SkierState, stepSkier } from '../ski/physics';
 import { rasterizeTemplate, type TargetMasks } from '../templates/rasterize';
 import type { PictureTemplate } from '../templates/types';
 import { ARENA_HEIGHT, ARENA_WIDTH } from './constants';
+import { planYetis, stepYetis, type Yeti, YETI_RADIUS, type YetiEvent, type YetiSettings } from './yeti';
 
 export type RoundPhase = 'countdown' | 'playing' | 'finished' | 'timeup';
 
@@ -33,12 +34,19 @@ export interface RoundConfig {
   freeColorCycle: boolean;
   /** Brush width override (world px); defaults to template. */
   brushWidth?: number;
+  /** Round seed: drives yeti timing/paths. Same seed = identical round for everyone. */
+  seed: number;
+  yeti: YetiSettings;
 }
 
-export type RoundEvent = 'countdownBeep' | 'go' | 'finish' | 'timeup' | 'paintOn' | 'paintOff' | 'color';
+export type RoundEvent = 'countdownBeep' | 'go' | 'finish' | 'timeup' | 'paintOn' | 'paintOff' | 'color' | YetiEvent | 'yetiHit';
 
 export class Round {
   readonly arena: Arena;
+  readonly yetis: Yeti[];
+  private readonly movers: Mover[] = [];
+  /** Times the skier was bowled over by a yeti. */
+  yetiHits = 0;
   readonly masks: TargetMasks;
   readonly grid: PaintGrid;
   readonly scorer: Scorer;
@@ -61,7 +69,7 @@ export class Round {
 
   constructor(readonly config: RoundConfig) {
     const t = config.template;
-    this.arena = { width: ARENA_WIDTH, height: ARENA_HEIGHT, obstacles: t.obstacles };
+    this.arena = { width: ARENA_WIDTH, height: ARENA_HEIGHT, obstacles: t.obstacles, movers: this.movers };
     this.masks = rasterizeTemplate(t, ARENA_WIDTH, ARENA_HEIGHT);
     this.grid = new PaintGrid(ARENA_WIDTH, ARENA_HEIGHT);
     this.scorer = new Scorer(this.masks, config.score);
@@ -72,6 +80,8 @@ export class Round {
     this.color = colorIndex(t.colors[0]);
     this.countdownTicks = Math.round(config.countdown * TICK_RATE);
     this.limitTicks = Math.round(config.timeLimit * TICK_RATE);
+    const focus = pictureCentre(this.masks);
+    this.yetis = planYetis(config.seed, config.yeti, config.timeLimit, ARENA_WIDTH, ARENA_HEIGHT, focus.x, focus.y);
   }
 
   get brushRadius(): number {
@@ -126,8 +136,16 @@ export class Round {
       this.events.push('color');
     }
 
+    this.events.push(...stepYetis(this.yetis, this.playTicks, this.config.yeti.speed));
+    this.movers.length = 0;
+    for (const y of this.yetis) if (y.phase === 'walking') this.movers.push({ x: y.x, y: y.y, radius: YETI_RADIUS });
+
     const s = this.skier;
     stepSkier(s, input, this.config.ski, this.arena);
+    if (s.events.includes('hitMover')) {
+      this.yetiHits++;
+      this.events.push('yetiHit');
+    }
     if (this.paintOn && skisOnSnow(s)) {
       this.grid.stampSegment(this.prevX, this.prevY, s.x, s.y, this.brushRadius, this.color);
     }
@@ -156,4 +174,20 @@ export function replayRound(config: RoundConfig, log: readonly InputFrame[]): Ro
     r.step(f);
   }
   return r;
+}
+
+/** Centre of the picture's bounding box (where yetis aim). */
+function pictureCentre(m: TargetMasks): { x: number; y: number } {
+  let x0 = m.cols, x1 = 0, y0 = m.rows, y1 = 0;
+  for (let r = 0; r < m.rows; r++) {
+    for (let c = 0; c < m.cols; c++) {
+      if (!m.target[r * m.cols + c]) continue;
+      if (c < x0) x0 = c;
+      if (c > x1) x1 = c;
+      if (r < y0) y0 = r;
+      if (r > y1) y1 = r;
+    }
+  }
+  if (x1 < x0) return { x: ARENA_WIDTH / 2, y: ARENA_HEIGHT / 2 };
+  return { x: ((x0 + x1 + 1) / 2) * CELL, y: ((y0 + y1 + 1) / 2) * CELL };
 }
