@@ -1,0 +1,33 @@
+# Ski Doodle — Asset Manifest
+
+All current assets are **original placeholders** created for the Phase 1 prototype.
+Master visual reference: `public/reference/title-reference.png` (supplied by the creative director).
+
+## In use (placeholder)
+
+| Asset | Location | Notes |
+| ----- | -------- | ----- |
+| Skier, 8 directions + crash (16×19) | `src/render/sprites/skier.ts` | Palette-swappable (hat/jacket/pants/skis/hair/skin). 5 authored poses + mirrors |
+| Evergreen tree, small tree, rock | `src/render/sprites/props.ts` | |
+| 5×7 bitmap font (A–Z, a–z, 0–9, punctuation) | `src/render/font.ts` | Original |
+| Logo | `src/game/titleScene.ts` | Bitmap-font text + painted streak; to be replaced |
+| Paint palette (8 colours + shades + guide tints) | `src/paint/palette.ts` | |
+| SFX: countdown, go, jump, land, crash, wall bonk, paint on/off, colour, finish jingle, record fanfare, time-up, ski scrape | `src/audio/sfx.ts` | Synthesised at runtime (WebAudio), no samples |
+
+## Required production artwork (Phase 2+)
+
+| Asset | Phase | Status |
+| ----- | ----- | ------ |
+| Ski Doodle logo (per reference: blue brush lettering, pink/yellow streak) | 2 | Needed |
+| 8 original selectable skiers: 8 directions, snowplow, jump, crash, celebrate, portrait | 2 | Needed |
+| Trees (2–3 sizes), rocks, snowmen, ice patches | 2 | Needed |
+| Paint stations (8 colours) + eraser station | 2 | Needed |
+| Yeti: walk, chase, roar, erase animation | 2/5 | Needed |
+| Snowboarder and wandering animals | 5 | Needed |
+| Title screen background skiers with paint trails | 2 | Needed |
+| UI: menu box, cursor, buttons, gallery frames, medals/record badges | 2 | Needed |
+| 30 picture templates (5 tiers) as JSON | 2 | 1 of 30 (smiley) |
+| Music: lighthearted arcade loop(s), menu theme | 2 | Needed |
+| Produced SFX (paint splash, yeti growl, etc.) | 2 | Needed |
+
+All production assets must be original or appropriately licensed; record source and licence here.

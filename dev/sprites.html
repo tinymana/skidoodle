@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Ski Doodle — sprite preview</title>
+    <style>
+      body { background: #fff; font: 12px monospace; margin: 16px; }
+      canvas { image-rendering: pixelated; border: 1px solid #ccc; }
+    </style>
+  </head>
+  <body>
+    <p>Dev-only asset preview (npm run dev → /dev/sprites.html). Placeholder art, Phase 1.</p>
+    <canvas id="c"></canvas>
+    <script type="module">
+      import { buildSkierSprites } from '/src/render/sprites/skier.ts';
+      import { buildPropSprites } from '/src/render/sprites/props.ts';
+      import { drawText } from '/src/render/font.ts';
+      const S = 6;
+      const c = document.getElementById('c');
+      c.width = 200; c.height = 90;
+      c.style.width = c.width * S + 'px'; c.style.height = c.height * S + 'px';
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, c.width, c.height);
+      const sk = buildSkierSprites();
+      const names = ['E', 'SE', 'S', 'SW', 'W', 'NW', 'N', 'NE'];
+      sk.dirs.forEach((s, i) => { ctx.drawImage(s.canvas, 4 + i * 20, 4); drawText(ctx, names[i], 6 + i * 20, 26, '#888'); });
+      ctx.drawImage(sk.crash.canvas, 164, 6);
+      const p = buildPropSprites();
+      ctx.drawImage(p.tree.canvas, 4, 40);
+      ctx.drawImage(p.smalltree.canvas, 26, 46);
+      ctx.drawImage(p.rock.canvas, 44, 52);
+      drawText(ctx, 'ABC abc 0123 !?%', 70, 44);
+      drawText(ctx, 'Paint the snow!', 70, 56, '#3858e8');
+    </script>
+  </body>
+</html>

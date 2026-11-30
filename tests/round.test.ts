@@ -1,0 +1,72 @@
+import { describe, expect, it } from 'vitest';
+import { Btn } from '../src/engine/input';
+import { mulberry32 } from '../src/engine/rng';
+import { replayRound, Round } from '../src/game/round';
+import { config, DIRS, hashBytes } from './helpers';
+
+describe('round flow', () => {
+  it('runs a 3-second countdown with beeps before play', () => {
+    const r = new Round(config());
+    let beeps = 0;
+    let ticks = 0;
+    while (r.phase === 'countdown') {
+      r.step(DIRS.S);
+      ticks++;
+      beeps += r.events.filter((e) => e === 'countdownBeep').length;
+    }
+    expect(ticks).toBe(180);
+    expect(beeps).toBe(3);
+    expect(r.events).toContain('go');
+    // No movement during countdown.
+    expect(r.skier.x).toBe(r.config.template.spawn.x);
+  });
+
+  it('times out after the limit', () => {
+    const r = new Round(config({ timeLimit: 2, countdown: 0.1 }));
+    while (r.phase === 'countdown') r.step(0);
+    for (let i = 0; i < 119; i++) r.step(0);
+    expect(r.phase).toBe('playing');
+    r.step(0);
+    expect(r.phase).toBe('timeup');
+  });
+
+  it('paints only when paint is on and skis are on the snow', () => {
+    const r = new Round(config({ countdown: 0.1 }));
+    while (r.phase === 'countdown') r.step(0);
+    const painted = () => r.grid.cells.reduce((n, v) => n + (v ? 1 : 0), 0);
+    r.step(DIRS.N | Btn.TogglePaint); // paint off
+    for (let i = 0; i < 30; i++) r.step(DIRS.N);
+    expect(painted()).toBe(0);
+    r.step(DIRS.N | Btn.TogglePaint); // paint on
+    for (let i = 0; i < 10; i++) r.step(DIRS.N);
+    const before = painted();
+    expect(before).toBeGreaterThan(0);
+    r.step(DIRS.N | Btn.Jump);
+    for (let i = 0; i < 20; i++) r.step(DIRS.N);
+    expect(painted()).toBe(before); // airborne: no paint
+  });
+
+  it('Q cycles colours in practice', () => {
+    const r = new Round(config({ countdown: 0.1 }));
+    while (r.phase === 'countdown') r.step(0);
+    const c0 = r.color;
+    r.step(Btn.CycleColor);
+    expect(r.color).not.toBe(c0);
+  });
+
+  it('is fully deterministic: replaying the input log reproduces the painting', () => {
+    const rnd = mulberry32(42);
+    const r = new Round(config({ countdown: 0.1, timeLimit: 30 }));
+    while (r.phase === 'countdown') r.step(0);
+    let held = 0;
+    while (r.phase === 'playing') {
+      if (rnd() < 0.05) held = Object.values(DIRS)[Math.floor(rnd() * 8)] | (rnd() < 0.2 ? Btn.Brake : 0);
+      const extra = (rnd() < 0.01 ? Btn.Jump : 0) | (rnd() < 0.01 ? Btn.TogglePaint : 0);
+      r.step(held | extra);
+    }
+    const replay = replayRound(config({ countdown: 0.1, timeLimit: 30 }), r.inputLog);
+    expect(hashBytes(replay.grid.cells)).toBe(hashBytes(r.grid.cells));
+    expect(replay.skier.x).toBe(r.skier.x);
+    expect(replay.score().accuracy).toBe(r.score().accuracy);
+  });
+});

@@ -1,0 +1,76 @@
+# Ski Doodle — Decision Log
+
+Status: **Proposed** (awaiting creative-director approval) · **Approved** · **Superseded**.
+Proposed decisions are implemented as defaults so they can be evaluated in the prototype, but
+are easy to change.
+
+| ID    | Decision | Status |
+| ----- | -------- | ------ |
+| D-001 | Custom Canvas 2D engine instead of Phaser | Proposed |
+| D-002 | Single-screen arena (480 × 336), no camera scrolling | Proposed |
+| D-003 | Default steering = "Point" (keys name a direction); "Carve" available for comparison | Proposed |
+| D-004 | Accuracy = correct / (required + 0.5 × stray), with a neutral tolerance band | Proposed |
+| D-005 | Flat snow canvas (no slope/gravity) | Proposed |
+| D-006 | Trees crash; rocks and small trees can be jumped; walls bounce | Proposed |
+| D-007 | Deterministic simulation with input-log replay | Proposed |
+| D-008 | Multiplayer service choice (Phase 3) | Open |
+| D-009 | Placeholder art authored as code; bitmap font is original | Proposed |
+| D-010 | Smiley tuned for Tier 1: 12 px brush, 6 px lines, small eyes | Proposed |
+
+---
+
+### D-001 — Custom Canvas 2D engine instead of Phaser
+**Why:** the game needs pixel-exact rendering, a fixed timestep, and a simulation that runs
+unchanged on a server for validation. Phaser's physics/scene layers don't help with any of that
+and would couple the reusable skiing engine to a framework. The custom engine is ~1.5k lines.
+**Trade-off:** we build our own UI widgets and tweening. Revisit if Phase 2 UI grows heavy.
+
+### D-002 — Single-screen arena
+The whole picture is visible at all times, which keeps painting readable and fair.
+Logical 480 × 360 screen, integer-scaled. **Alternative:** a larger scrolling canvas (more
+SkiFree-like, but you can't see your whole drawing). Easy to change later (camera layer).
+
+### D-003 — Steering scheme
+- **Point (default):** WASD/arrows name a target direction (8-way); the skier carves toward it
+  with speed-dependent turn rate. Intuitive for a top-down game; curves need key rolling.
+- **Carve:** left/right rotate, up pushes, down snowplows. Holding a key draws a perfect arc
+  whose radius depends on speed — great for circles, less intuitive at first.
+Both are selectable in the tuning panel (`` ` ``). **Please try both and pick one** (or keep both
+as an option).
+
+### D-004 — Accuracy formula
+`accuracy = correct / (required + strayWeight × stray)`, strayWeight 0.5, plus a `tolerance`
+band (smiley: 8 px) around the picture where paint is neutral. Satisfies: whole-canvas painting
+scores < 10%; wrong colour scores 0; slightly wobbly lines aren't punished. Threshold 90% default.
+
+### D-005 — Flat canvas
+The brief requires free movement in every direction; a downhill pull would fight that while
+drawing. A subtle slope could return as a per-template or chaos-mode modifier.
+
+### D-006 — Obstacles
+SkiFree-style comedy without blocking the drawing: obstacles sit around the picture edges in
+deterministic, template-defined positions. Crash = 0.9 s down + brief invulnerability.
+
+### D-007 — Determinism
+Fixed 60 Hz ticks, bitmask input per tick, table-based trig, no randomness in the sim. Proven by
+`tests/round.test.ts` (replay reproduces the painting bit-for-bit). Enables server validation of
+records without an authoritative real-time physics server.
+
+### D-008 — Multiplayer service (OPEN — needs approval before Phase 3)
+Options, all with a free tier / no mandatory recurring cost:
+1. **Self-hosted Node WebSocket server** (e.g. Colyseus or plain `ws`) on a free/hobby host.
+   Full control, authoritative replays. Hosting may cost a few $/month at scale.
+2. **Supabase Realtime** (broadcast/presence) for rooms + an **Edge Function** to replay input
+   logs for validation. One vendor with Phase 4 persistence; realtime limits on free tier.
+3. **Cloudflare Durable Objects / PartyKit-style** rooms. Excellent latency; usage-based billing.
+**Recommendation:** start with option 2 (single vendor, free tier), keep the room protocol
+transport-agnostic so option 1 is a drop-in if limits bite. No paid service without approval.
+
+### D-009 — Placeholder art
+Sprites are text pixel-maps (`src/render/sprites/`) so they're easy to tweak and diff. The 5×7
+bitmap font is original. All are placeholders tracked in ASSET_MANIFEST.md.
+
+### D-010 — Smiley tuning
+First pass (8 px lines, 10 px brush, large filled eyes) was nearly impossible to reach 90% —
+following a line within ±1 px is too strict. Now: 6 px lines, 12 px brush (±3 px of slack for
+full credit, ±5 px before penalties), eyes small enough to fill in one swipe.

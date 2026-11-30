@@ -1,0 +1,29 @@
+{
+  "name": "ski-doodle",
+  "version": "0.1.0",
+  "description": "Ski Doodle — paint the snow with your skis! (Tiny Mana Studios)",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/tinymana/skidoodle.git"
+  },
+  "license": "UNLICENSED",
+  "bugs": {
+    "url": "https://github.com/tinymana/skidoodle/issues"
+  },
+  "homepage": "https://github.com/tinymana/skidoodle#readme",
+  "devDependencies": {
+    "@types/node": "^22.20.7",
+    "typescript": "^5.9.3",
+    "vite": "^6.4.6",
+    "vitest": "^3.2.7"
+  },
+  "private": true,
+  "type": "module"
+}

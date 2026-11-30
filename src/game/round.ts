@@ -1,0 +1,159 @@
+/**
+ * A single Speed Sketch round, as a pure deterministic simulation.
+ * Given the same template, params and input log it always produces the same
+ * painting, score and finish tick — the basis for replays and, later,
+ * server-validated competitive results.
+ */
+import { Btn, type InputFrame } from '../engine/input';
+import { TICK_RATE } from '../engine/loop';
+import { PI } from '../engine/dmath';
+import { PaintGrid } from '../paint/grid';
+import { colorIndex, PAINT_COLORS } from '../paint/palette';
+import { Scorer, type ScoreParams, type ScoreSnapshot } from '../paint/scoring';
+import type { Arena } from '../ski/collision';
+import type { SkiParams } from '../ski/params';
+import { createSkier, skisOnSnow, type SkierState, stepSkier } from '../ski/physics';
+import { rasterizeTemplate, type TargetMasks } from '../templates/rasterize';
+import type { PictureTemplate } from '../templates/types';
+import { ARENA_HEIGHT, ARENA_WIDTH } from './constants';
+
+export type RoundPhase = 'countdown' | 'playing' | 'finished' | 'timeup';
+
+export interface RoundConfig {
+  template: PictureTemplate;
+  ski: SkiParams;
+  score: ScoreParams;
+  /** Accuracy needed to finish (0–1). */
+  threshold: number;
+  /** Round length in seconds (defaults to template suggestion). */
+  timeLimit: number;
+  /** Countdown length in seconds. */
+  countdown: number;
+  /** Practice mode allows free colour cycling (Q). */
+  freeColorCycle: boolean;
+  /** Brush width override (world px); defaults to template. */
+  brushWidth?: number;
+}
+
+export type RoundEvent = 'countdownBeep' | 'go' | 'finish' | 'timeup' | 'paintOn' | 'paintOff' | 'color';
+
+export class Round {
+  readonly arena: Arena;
+  readonly masks: TargetMasks;
+  readonly grid: PaintGrid;
+  readonly scorer: Scorer;
+  readonly skier: SkierState;
+  phase: RoundPhase = 'countdown';
+  /** Ticks since the round object was created (includes countdown). */
+  tick = 0;
+  /** Ticks of actual play (timer). */
+  playTicks = 0;
+  paintOn = true;
+  color: number;
+  finishTick: number | null = null;
+  bestAccuracy = 0;
+  readonly inputLog: InputFrame[] = [];
+  events: RoundEvent[] = [];
+  private prevX: number;
+  private prevY: number;
+  private readonly countdownTicks: number;
+  private readonly limitTicks: number;
+
+  constructor(readonly config: RoundConfig) {
+    const t = config.template;
+    this.arena = { width: ARENA_WIDTH, height: ARENA_HEIGHT, obstacles: t.obstacles };
+    this.masks = rasterizeTemplate(t, ARENA_WIDTH, ARENA_HEIGHT);
+    this.grid = new PaintGrid(ARENA_WIDTH, ARENA_HEIGHT);
+    this.scorer = new Scorer(this.masks, config.score);
+    this.grid.onChange(this.scorer.onCellChange);
+    this.skier = createSkier(t.spawn.x, t.spawn.y, (t.spawn.headingDeg / 180) * PI);
+    this.prevX = this.skier.x;
+    this.prevY = this.skier.y;
+    this.color = colorIndex(t.colors[0]);
+    this.countdownTicks = Math.round(config.countdown * TICK_RATE);
+    this.limitTicks = Math.round(config.timeLimit * TICK_RATE);
+  }
+
+  get brushRadius(): number {
+    return (this.config.brushWidth ?? this.config.template.brushWidth) / 2;
+  }
+
+  get countdownRemaining(): number {
+    return Math.max(0, this.countdownTicks - this.tick) / TICK_RATE;
+  }
+
+  get elapsedSeconds(): number {
+    return this.playTicks / TICK_RATE;
+  }
+
+  get remainingSeconds(): number {
+    return Math.max(0, this.limitTicks - this.playTicks) / TICK_RATE;
+  }
+
+  score(): ScoreSnapshot {
+    return this.scorer.snapshot();
+  }
+
+  step(input: InputFrame): void {
+    this.events = [];
+    if (this.phase === 'finished' || this.phase === 'timeup') return;
+
+    if (this.phase === 'countdown') {
+      const before = this.countdownTicks - this.tick;
+      this.tick++;
+      const after = this.countdownTicks - this.tick;
+      if (before > 0 && Math.ceil(before / TICK_RATE) !== Math.ceil(after / TICK_RATE) && after > 0) {
+        this.events.push('countdownBeep');
+      }
+      if (this.tick === 1) this.events.push('countdownBeep');
+      if (after <= 0) {
+        this.phase = 'playing';
+        this.events.push('go');
+      }
+      return;
+    }
+
+    this.inputLog.push(input);
+    this.tick++;
+    this.playTicks++;
+
+    if (input & Btn.TogglePaint) {
+      this.paintOn = !this.paintOn;
+      this.events.push(this.paintOn ? 'paintOn' : 'paintOff');
+    }
+    if (input & Btn.CycleColor && this.config.freeColorCycle) {
+      this.color = (this.color % PAINT_COLORS.length) + 1;
+      this.events.push('color');
+    }
+
+    const s = this.skier;
+    stepSkier(s, input, this.config.ski, this.arena);
+    if (this.paintOn && skisOnSnow(s)) {
+      this.grid.stampSegment(this.prevX, this.prevY, s.x, s.y, this.brushRadius, this.color);
+    }
+    this.prevX = s.x;
+    this.prevY = s.y;
+
+    const acc = this.scorer.snapshot().accuracy;
+    if (acc > this.bestAccuracy) this.bestAccuracy = acc;
+    if (acc >= this.config.threshold) {
+      this.phase = 'finished';
+      this.finishTick = this.playTicks;
+      this.events.push('finish');
+    } else if (this.playTicks >= this.limitTicks) {
+      this.phase = 'timeup';
+      this.events.push('timeup');
+    }
+  }
+}
+
+/** Replays an input log into a fresh round (for verification and tests). */
+export function replayRound(config: RoundConfig, log: readonly InputFrame[]): Round {
+  const r = new Round(config);
+  while (r.phase === 'countdown') r.step(0);
+  for (const f of log) {
+    if (r.phase !== 'playing') break;
+    r.step(f);
+  }
+  return r;
+}

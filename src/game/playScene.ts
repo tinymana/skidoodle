@@ -1,0 +1,338 @@
+/** Practice / Speed Sketch round scene: simulation + rendering + results. */
+import type { Sfx } from '../audio/sfx';
+import { TICK_RATE } from '../engine/loop';
+import type { InputFrame } from '../engine/input';
+import { swatch } from '../paint/palette';
+import { drawText, drawTextAligned, drawTextOutlined } from '../render/font';
+import { PaintLayer, renderGuide, renderTargetThumb } from '../render/paintLayer';
+import { buildPropSprites } from '../render/sprites/props';
+import { buildSkierSprites, type SkierSprites } from '../render/sprites/skier';
+import { drawSprite } from '../render/sprites/sprite';
+import { drawBar, drawPanel, formatTime } from '../render/ui';
+import { facing8, speedOf } from '../ski/physics';
+import type { PictureTemplate } from '../templates/types';
+import { ARENA_HEIGHT, ARENA_WIDTH, HUD_HEIGHT, SCREEN_WIDTH } from './constants';
+import { Round } from './round';
+import { type GameSettings, loadBest, type PersonalBest, saveBest } from './settings';
+
+interface Particle {
+  x: number;
+  y: number;
+  vx: number;
+  vy: number;
+  life: number;
+}
+
+let skierSprites: SkierSprites | null = null;
+let propSprites: ReturnType<typeof buildPropSprites> | null = null;
+
+export class PlayScene {
+  readonly round: Round;
+  private readonly paint: PaintLayer;
+  private readonly guide: HTMLCanvasElement;
+  private readonly targetThumb: HTMLCanvasElement;
+  private particles: Particle[] = [];
+  private frame = 0;
+  private endFrame = 0;
+  paused = false;
+  private best: PersonalBest | null;
+  private newRecord = false;
+  private shake = 0;
+
+  constructor(
+    readonly template: PictureTemplate,
+    private readonly settings: GameSettings,
+    private readonly sfx: Sfx,
+  ) {
+    this.round = new Round({
+      template,
+      ski: settings.ski, // shared reference: tuning panel changes apply live
+      score: settings.score,
+      threshold: template.threshold ?? settings.threshold,
+      timeLimit: settings.timeLimit || template.timeLimit,
+      countdown: 3,
+      freeColorCycle: true,
+      brushWidth: settings.brushWidth || undefined,
+    });
+    this.paint = new PaintLayer(this.round.grid);
+    this.guide = renderGuide(this.round.masks);
+    this.targetThumb = renderTargetThumb(this.round.masks, 0.25);
+    skierSprites ??= buildSkierSprites();
+    propSprites ??= buildPropSprites();
+    this.best = loadBest(template.id);
+  }
+
+  get ended(): boolean {
+    return this.round.phase === 'finished' || this.round.phase === 'timeup';
+  }
+
+  /** Results panel is visible (after a short beat so the finish lands). */
+  get showingResults(): boolean {
+    return this.ended && this.frame - this.endFrame > 45;
+  }
+
+  tick(input: InputFrame): void {
+    if (this.paused) return;
+    this.frame++;
+    const r = this.round;
+    const wasEnded = this.ended;
+    // Live-apply threshold/brush overrides from the tuning panel.
+    r.config.threshold = this.template.threshold ?? this.settings.threshold;
+    r.config.brushWidth = this.settings.brushWidth || undefined;
+    r.step(input);
+    for (const e of r.events) {
+      if (e === 'countdownBeep') this.sfx.countdown();
+      else if (e === 'go') this.sfx.go();
+      else if (e === 'finish') this.sfx.finish();
+      else if (e === 'timeup') this.sfx.timeup();
+      else if (e === 'paintOn') this.sfx.paintOn();
+      else if (e === 'paintOff') this.sfx.paintOff();
+      else if (e === 'color') this.sfx.color();
+    }
+    for (const e of r.skier.events) {
+      if (e === 'jump') this.sfx.jump();
+      else if (e === 'land') this.sfx.land();
+      else if (e === 'crash') {
+        this.sfx.crash();
+        this.shake = 8;
+      } else if (e === 'wall') this.sfx.wall();
+    }
+    if (!wasEnded && this.ended) this.onEnd();
+    this.updateParticles();
+    const sp = speedOf(r.skier) / r.config.ski.maxSpeed;
+    this.sfx.setScrape(r.phase === 'playing' && r.skier.mode === 'ski' ? sp : 0, r.skier.braking);
+    if (this.shake > 0) this.shake--;
+  }
+
+  private onEnd(): void {
+    this.endFrame = this.frame;
+    this.sfx.setScrape(0, false);
+    const r = this.round;
+    const acc = r.score().accuracy;
+    const time = r.finishTick !== null ? r.finishTick / TICK_RATE : undefined;
+    const prev = this.best;
+    const better =
+      !prev ||
+      (time !== undefined && (prev.time === undefined || time < prev.time)) ||
+      (time === undefined && prev.time === undefined && acc > prev.accuracy);
+    if (better) {
+      this.newRecord = prev !== null;
+      this.best = { time: time ?? prev?.time, accuracy: Math.max(acc, prev?.accuracy ?? 0) };
+      saveBest(this.template.id, this.best);
+      if (this.newRecord) this.sfx.record();
+    } else if (prev && acc > prev.accuracy) {
+      this.best = { ...prev, accuracy: acc };
+      saveBest(this.template.id, this.best);
+    }
+  }
+
+  private updateParticles(): void {
+    const s = this.round.skier;
+    const sp = speedOf(s);
+    if (s.mode === 'ski' && (s.braking ? sp > 20 : sp > 120 && this.frame % 3 === 0)) {
+      const n = s.braking ? 2 : 1;
+      for (let i = 0; i < n; i++) {
+        this.particles.push({
+          x: s.x + (Math.random() - 0.5) * 8,
+          y: s.y + 1,
+          vx: -s.vx * 0.2 + (Math.random() - 0.5) * 30,
+          vy: -s.vy * 0.2 - Math.random() * 20,
+          life: 12 + Math.random() * 10,
+        });
+      }
+    }
+    if (s.events.includes('crash') || s.events.includes('land')) {
+      for (let i = 0; i < 10; i++) {
+        this.particles.push({
+          x: s.x,
+          y: s.y,
+          vx: (Math.random() - 0.5) * 80,
+          vy: (Math.random() - 0.7) * 60,
+          life: 14 + Math.random() * 12,
+        });
+      }
+    }
+    for (const p of this.particles) {
+      p.x += p.vx / TICK_RATE;
+      p.y += p.vy / TICK_RATE;
+      p.vy += 2;
+      p.life--;
+    }
+    this.particles = this.particles.filter((p) => p.life > 0);
+  }
+
+  render(ctx: CanvasRenderingContext2D): void {
+    const r = this.round;
+    // --- Arena ------------------------------------------------------------
+    ctx.save();
+    const sx = this.shake ? Math.round((Math.random() - 0.5) * 3) : 0;
+    const sy = this.shake ? Math.round((Math.random() - 0.5) * 3) : 0;
+    ctx.translate(sx, HUD_HEIGHT + sy);
+    ctx.fillStyle = '#fff';
+    ctx.fillRect(-4, -4, ARENA_WIDTH + 8, ARENA_HEIGHT + 8);
+    ctx.drawImage(this.guide, 0, 0);
+    this.paint.flush();
+    ctx.drawImage(this.paint.canvas, 0, 0);
+
+    // Depth-sorted sprites (obstacles + skier).
+    const s = r.skier;
+    const items: Array<{ y: number; draw: () => void }> = r.arena.obstacles.map((o) => ({
+      y: o.y,
+      draw: () => drawSprite(ctx, propSprites![o.kind], o.x, o.y),
+    }));
+    items.push({ y: s.y, draw: () => this.drawSkier(ctx) });
+    items.sort((a, b) => a.y - b.y);
+    for (const it of items) it.draw();
+
+    ctx.fillStyle = '#a8b8d0';
+    for (const p of this.particles) ctx.fillRect(Math.round(p.x), Math.round(p.y), 1, 1);
+    ctx.restore();
+
+    this.drawHud(ctx);
+
+    if (r.phase === 'countdown') this.drawCountdown(ctx);
+    else if (r.phase === 'playing' && r.elapsedSeconds < 0.6) {
+      drawTextOutlined(ctx, 'GO!', SCREEN_WIDTH / 2, 150, 'center', '#20a838', '#000', 6);
+    }
+    if (this.ended && !this.showingResults) {
+      const label = r.phase === 'finished' ? 'FINISHED!' : "TIME'S UP!";
+      drawTextOutlined(ctx, label, SCREEN_WIDTH / 2, 150, 'center', r.phase === 'finished' ? '#f8d800' : '#e8202a', '#000', 4);
+    }
+    if (this.showingResults) this.drawResults(ctx);
+    if (this.paused) {
+      drawPanel(ctx, 170, 150, 140, 40);
+      drawTextAligned(ctx, 'PAUSED', 240, 158, 'center', '#000', 2);
+      drawTextAligned(ctx, 'P resume · Esc quit', 240, 176, 'center');
+    }
+  }
+
+  private drawSkier(ctx: CanvasRenderingContext2D): void {
+    const r = this.round;
+    const s = r.skier;
+    const sp = skierSprites!;
+    // Brush preview ring when not laying paint, so players can aim.
+    if (!r.paintOn || s.mode === 'air') this.drawBrushRing(ctx, s.x, s.y, r.brushRadius, swatch(r.color).base);
+    if (s.mode === 'crashed') {
+      drawSprite(ctx, sp.crash, s.x, s.y);
+      return;
+    }
+    if (s.graceTicks > 0 && Math.floor(this.frame / 4) % 2 === 0) return; // blink
+    let lift = 0;
+    if (s.mode === 'air') {
+      const total = Math.round(r.config.ski.jumpTime * TICK_RATE);
+      const t = 1 - s.modeTicks / total;
+      lift = Math.round(Math.sin(t * Math.PI) * 10);
+      ctx.fillStyle = '#c8c8c8';
+      ctx.fillRect(Math.round(s.x) - 5, Math.round(s.y) + 1, 10, 2);
+      ctx.fillRect(Math.round(s.x) - 3, Math.round(s.y), 6, 4);
+    }
+    drawSprite(ctx, sp.dirs[facing8(s.heading)], s.x, s.y - lift);
+  }
+
+  private drawBrushRing(ctx: CanvasRenderingContext2D, x: number, y: number, radius: number, color: string): void {
+    ctx.fillStyle = color;
+    const n = 16;
+    for (let i = 0; i < n; i += 2) {
+      const a = (i / n) * Math.PI * 2 + this.frame * 0.05;
+      ctx.fillRect(Math.round(x + Math.cos(a) * radius), Math.round(y + Math.sin(a) * radius), 1, 1);
+    }
+  }
+
+  private drawHud(ctx: CanvasRenderingContext2D): void {
+    const r = this.round;
+    const sc = r.score();
+    ctx.fillStyle = '#fff';
+    ctx.fillRect(0, 0, SCREEN_WIDTH, HUD_HEIGHT);
+    ctx.fillStyle = '#000';
+    ctx.fillRect(0, HUD_HEIGHT - 2, SCREEN_WIDTH, 2);
+
+    // Timer: elapsed (big) and remaining.
+    const elapsed = r.phase === 'finished' && r.finishTick !== null ? r.finishTick / TICK_RATE : r.elapsedSeconds;
+    drawText(ctx, 'TIME', 4, 3);
+    drawText(ctx, formatTime(elapsed), 30, 3, '#000');
+    const low = r.remainingSeconds <= 10 && r.phase === 'playing';
+    drawText(ctx, `left ${formatTime(r.remainingSeconds)}`, 4, 13, low && this.frame % 30 < 15 ? '#e8202a' : '#606060');
+
+    // Accuracy meter with threshold marker.
+    const thr = r.config.threshold;
+    drawText(ctx, 'ACCURACY', 96, 3);
+    const pct = `${Math.floor(sc.accuracy * 100)}%`;
+    drawTextAligned(ctx, pct, 238, 3, 'right', sc.accuracy >= thr ? '#20a838' : '#000');
+    drawBar(ctx, 96, 13, 142, 6, sc.accuracy, swatch(r.color).base, thr);
+
+    // Paint state.
+    const sw = swatch(r.color);
+    ctx.fillStyle = '#000';
+    ctx.fillRect(252, 4, 16, 16);
+    ctx.fillStyle = r.paintOn ? sw.base : '#fff';
+    ctx.fillRect(254, 6, 12, 12);
+    if (!r.paintOn) {
+      ctx.fillStyle = sw.base;
+      for (let i = 0; i < 12; i++) ctx.fillRect(254 + i, 6 + i, 1, 1);
+    }
+    drawText(ctx, sw.label, 272, 3);
+    drawText(ctx, r.paintOn ? 'PAINT ON' : 'PAINT OFF', 272, 13, r.paintOn ? '#000' : '#e8202a');
+
+    // Picture name + best.
+    drawTextAligned(ctx, this.template.name, SCREEN_WIDTH - 4, 3, 'right');
+    const best = this.best?.time !== undefined ? `best ${formatTime(this.best.time)}` : 'no best yet';
+    drawTextAligned(ctx, best, SCREEN_WIDTH - 4, 13, 'right', '#606060');
+  }
+
+  private drawCountdown(ctx: CanvasRenderingContext2D): void {
+    const n = Math.ceil(this.round.countdownRemaining);
+    drawPanel(ctx, 80, 60, 320, 62);
+    drawTextAligned(ctx, `Paint the ${this.template.name}!`, 240, 70, 'center', '#000', 2);
+    drawTextAligned(ctx, `Reach ${Math.round(this.round.config.threshold * 100)}% accuracy to finish`, 240, 92, 'center', '#404040');
+    drawTextAligned(ctx, 'E paint on/off · Space jump · Shift brake', 240, 104, 'center', '#808080');
+    drawTextOutlined(ctx, String(n), 240, 140, 'center', '#e8202a', '#000', 6);
+  }
+
+  private drawResults(ctx: CanvasRenderingContext2D): void {
+    const r = this.round;
+    const sc = r.score();
+    const x = 70;
+    const y = 52;
+    const w = 340;
+    const h = 250;
+    drawPanel(ctx, x, y, w, h);
+    const finished = r.phase === 'finished';
+    drawTextAligned(ctx, finished ? 'Masterpiece!' : "Time's up!", 240, y + 10, 'center', finished ? '#3858e8' : '#e8202a', 3);
+
+    // Mini gallery: target vs. painting.
+    const ty = y + 44;
+    const tw = this.targetThumb.width;
+    const th = this.targetThumb.height;
+    const lx = 240 - tw - 12;
+    const rx = 240 + 12;
+    for (const [bx, label] of [[lx, 'Target'], [rx, 'Your painting']] as const) {
+      ctx.fillStyle = '#000';
+      ctx.fillRect(bx - 2, ty - 2, tw + 4, th + 4);
+      ctx.fillStyle = '#fff';
+      ctx.fillRect(bx, ty, tw, th);
+      drawTextAligned(ctx, label, bx + tw / 2, ty + th + 5, 'center');
+    }
+    ctx.drawImage(this.targetThumb, lx, ty);
+    ctx.imageSmoothingEnabled = false;
+    ctx.drawImage(this.paint.canvas, rx, ty, tw, th);
+
+    const ly = ty + th + 20;
+    const timeStr = finished && r.finishTick !== null ? formatTime(r.finishTick / TICK_RATE) : '--';
+    const rows: Array<[string, string]> = [
+      ['Time', timeStr],
+      ['Accuracy', `${(sc.accuracy * 100).toFixed(1)}%`],
+      ['Picture covered', `${(sc.coverage * 100).toFixed(1)}%`],
+      ['Stray paint', `${sc.stray} cells`],
+      ['Best time', this.best?.time !== undefined ? formatTime(this.best.time) : '--'],
+    ];
+    rows.forEach(([k, v], i) => {
+      drawText(ctx, k, x + 40, ly + i * 11);
+      drawTextAligned(ctx, v, x + w - 40, ly + i * 11, 'right');
+    });
+    if (this.newRecord) {
+      const blink = this.frame % 40 < 28;
+      if (blink) drawTextAligned(ctx, '* NEW PERSONAL RECORD! *', 240, ly + 58, 'center', '#f860c0');
+    }
+    drawTextAligned(ctx, 'Enter/R ski again · Esc menu', 240, y + h - 14, 'center', '#404040');
+  }
+}
