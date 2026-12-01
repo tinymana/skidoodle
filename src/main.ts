@@ -176,8 +176,13 @@ canvas.addEventListener('pointerdown', (e) => {
     e.preventDefault();
     return;
   }
+  // The title screen starts on a tap or click anywhere (even before touch mode kicks in).
+  if (scene instanceof TitleScene) {
+    e.preventDefault();
+    toMenu();
+    return;
+  }
   if (pressAt(x, y)) e.preventDefault();
-  else if (scene instanceof TitleScene && layout.mode === 'desktop') toMenu(); // click anywhere to start
 });
 canvas.addEventListener('pointermove', (e) => {
   if (controlPointers.has(e.pointerId)) {
