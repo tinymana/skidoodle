@@ -7,6 +7,8 @@ let backend: LeaderboardBackend | null = null;
 
 /** The active leaderboard: online when configured, otherwise this device only. */
 export function leaderboard(): LeaderboardBackend {
-  backend ??= SUPABASE_URL && SUPABASE_KEY ? new SupabaseBackend(SUPABASE_URL, SUPABASE_KEY) : new LocalBackend();
+  // ?lb=local forces the device-local board (used by automated tests; never pollutes the live board).
+  const forceLocal = typeof location !== 'undefined' && new URLSearchParams(location.search).get('lb') === 'local';
+  backend ??= SUPABASE_URL && SUPABASE_KEY && !forceLocal ? new SupabaseBackend(SUPABASE_URL, SUPABASE_KEY) : new LocalBackend();
   return backend;
 }

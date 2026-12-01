@@ -58,6 +58,10 @@ Dev-only sprite/font preview: `npm run dev`, then open `/dev/sprites.html`.
 | H / L (menu)        | Yeti Hall of Shame / switch player       |
 | \` (backtick)       | Developer tuning panel                   |
 
+On phones and tablets (portrait or landscape): thumb joystick to steer and push; **PAINT**,
+**JUMP** and **BRAKE** buttons; **II** to pause. Add `?touch=1` to the URL to try the phone
+layout on a desktop.
+
 Gamepad (standard mapping): stick/d-pad steer, A jump, B or RT brake, X paint toggle,
 Y colour, Start pause/start.
 

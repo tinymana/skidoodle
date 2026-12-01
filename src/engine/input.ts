@@ -53,6 +53,8 @@ export class InputCollector {
   private keys = new Set<string>();
   private latched = 0;
   private prevPad = 0;
+  /** Held buttons from on-screen touch controls. */
+  private touchHeld = 0;
   /** Raw key presses since last poll, for menus and text entry. */
   private pressedKeys: Array<{ code: string; key: string }> = [];
 
@@ -82,6 +84,16 @@ export class InputCollector {
     this.latched = 0;
   }
 
+  /** On-screen controls: buttons currently held (directions, brake). */
+  setTouchHeld(bits: number): void {
+    this.touchHeld = bits & ~EDGE_MASK;
+  }
+
+  /** On-screen controls: a tap of an edge-triggered button (jump, paint, colour). */
+  pressTouch(bit: number): void {
+    this.latched |= bit & EDGE_MASK;
+  }
+
   poll(): InputFrame {
     let frame = 0;
     for (const a of Object.keys(this.bindings) as Action[]) {
@@ -93,6 +105,7 @@ export class InputCollector {
     frame |= pad & ~EDGE_MASK;
     frame |= pad & EDGE_MASK & ~this.prevPad; // gamepad edges
     this.prevPad = pad;
+    frame |= this.touchHeld;
     frame |= this.latched;
     this.latched = 0;
     return frame;

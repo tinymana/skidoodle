@@ -125,6 +125,17 @@ ahead. Touching it knocks you over (ROAR!) and **erases your whole drawing** (D-
 jumped. Timing and paths come from the round seed, so every player in a round sees the same
 yeti. The results screen counts **Yeti wipeouts**. Tunable: crossings per round, walking speed.
 
+## Phones and tablets (implemented — D-018)
+
+One game for every screen. On touch devices:
+- **Portrait:** the whole snow canvas across the top, a big HUD (time, accuracy, paint) under
+  it, and thumb controls at the bottom: joystick on the left; PAINT, JUMP, BRAKE on the right;
+  pause top-right.
+- **Landscape:** the whole canvas in the middle, joystick on the left panel, buttons on the
+  right panel, time and accuracy at the top of the panels.
+- Menus, sign-in (on-screen keypad), results and pause all have big tappable buttons.
+Desktop keeps the original keyboard/gamepad layout exactly.
+
 ## Leaderboard (implemented — D-016)
 
 Sign in with 3 initials and a 6-digit PIN (Esc plays as a guest, unranked). Each picture keeps a

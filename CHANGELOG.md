@@ -3,6 +3,8 @@
 ## [Unreleased]
 
 ### Added
+- Phones and tablets: portrait and landscape layouts, on-screen joystick + PAINT/JUMP/BRAKE/pause,
+  big HUD in portrait, tappable menus, on-screen keypad for sign-in. Desktop unchanged (D-018).
 - The leaderboard is now online and shared (Supabase project `tiny-mana-jams`).
 - Finish gate: reaching 90% opens it; skiing through it stops the clock (D-015).
 - Leaderboard: sign in with 3 initials + 6-digit PIN; top 3 fastest and most accurate per

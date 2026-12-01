@@ -45,13 +45,17 @@ export class PlayScene {
   private frame = 0;
   private endFrame = 0;
   paused = false;
-  private best: PersonalBest | null;
-  private newRecord = false;
+  best: PersonalBest | null;
+  newRecord = false;
+  /** Portrait phones draw results/pause panels below the arena instead. */
+  panelsElsewhere = false;
+  /** Touch layouts: show tap hints instead of keyboard hints. */
+  touchHints = false;
   private shake = 0;
   /** Render-only: frames left of the yeti's roar pose / ROAR! bubble. */
   private roarFrames = 0;
   /** Leaderboard submission status shown on the results panel. */
-  private submit: { color: string; text: string } = { color: '#808080', text: '' };
+  submit: { color: string; text: string } = { color: '#808080', text: '' };
 
   constructor(
     readonly template: PictureTemplate,
@@ -277,11 +281,11 @@ export class PlayScene {
       const label = r.phase === 'finished' ? 'FINISHED!' : "TIME'S UP!";
       drawTextOutlined(ctx, label, SCREEN_WIDTH / 2, 150, 'center', r.phase === 'finished' ? '#f8d800' : '#e8202a', '#000', 4);
     }
-    if (this.showingResults) this.drawResults(ctx);
-    if (this.paused) {
+    if (this.showingResults && !this.panelsElsewhere) this.drawResults(ctx);
+    if (this.paused && !this.panelsElsewhere) {
       drawPanel(ctx, 170, 150, 140, 40);
       drawTextAligned(ctx, 'PAUSED', 240, 158, 'center', '#000', 2);
-      drawTextAligned(ctx, 'P resume · Esc quit', 240, 176, 'center');
+      drawTextAligned(ctx, this.touchHints ? 'Tap RESUME or QUIT' : 'P resume · Esc quit', 240, 176, 'center');
     }
   }
 
@@ -414,7 +418,7 @@ export class PlayScene {
     drawPanel(ctx, 80, 60, 320, 62);
     drawTextAligned(ctx, `Paint the ${this.template.name}!`, 240, 70, 'center', '#000', 2);
     drawTextAligned(ctx, `Reach ${Math.round(this.round.config.threshold * 100)}%, then ski through the FINISH gate`, 240, 92, 'center', '#404040');
-    drawTextAligned(ctx, 'Paint starts OFF: press E to paint · Space jump', 240, 104, 'center', '#3858e8');
+    drawTextAligned(ctx, this.touchHints ? 'Paint starts OFF: tap PAINT to paint' : 'Paint starts OFF: press E to paint · Space jump', 240, 104, 'center', '#3858e8');
     drawTextOutlined(ctx, String(n), 240, 140, 'center', '#e8202a', '#000', 6);
   }
 
@@ -465,6 +469,6 @@ export class PlayScene {
       if (blink) drawTextAligned(ctx, '* NEW PERSONAL RECORD! *', 240, ly + 70, 'center', '#f860c0');
     }
     if (this.submit.text) drawTextAligned(ctx, this.submit.text, 240, ly + 82, 'center', this.submit.color);
-    drawTextAligned(ctx, 'Enter/R ski again · Esc menu', 240, y + h - 14, 'center', '#404040');
+    drawTextAligned(ctx, this.touchHints ? 'Tap SKI AGAIN or MENU' : 'Enter/R ski again · Esc menu', 240, y + h - 14, 'center', '#404040');
   }
 }

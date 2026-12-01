@@ -49,6 +49,7 @@ main { max-width: 880px; margin: 0 auto; padding: 24px 16px 8px; }
 
 .shots { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; }
 .shots figure { margin: 0 0 24px; }
+.shots figure.phone img { max-height: 340px; margin: 0 auto; }
 .shots figcaption { padding: 6px 10px; border-top: 2px solid var(--ink); font-size: 13px; }
 
 .keys { border-collapse: collapse; }

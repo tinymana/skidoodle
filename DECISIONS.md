@@ -176,6 +176,18 @@ Desktop stays exactly as it is; phones get touch controls and a layout per orien
 - A scrolling world with a minimap fits the future SkiFree-style survival game better than this
   painting game, where seeing the whole picture is the point.
 
+**Implemented (2026-12-01):**
+- `src/ui/layout.ts` picks desktop / landscape / portrait. Desktop is unchanged (480×360,
+  integer-scaled). Landscape keeps side panels at least 110 logical px wide; on less-wide screens
+  the canvas grows taller so the game draws slightly smaller rather than covering it with
+  buttons. Portrait puts the arena full-width on top and a big HUD + controls below.
+- Thumb controls (`src/ui/touchControls.ts`) are drawn in the game's pixel style and produce
+  the same InputFrame bits as the keyboard (determinism untouched). Multi-touch: steer and
+  tap PAINT/JUMP/BRAKE at the same time.
+- Every menu has a phone layout with big buttons (`src/ui/buttons.ts`); sign-in has an
+  on-screen keypad. Mouse clicks work on those buttons too.
+- Tested with real touch events on iPhone-sized portrait/landscape and iPad viewports.
+
 ### D-019 — Prod gen pictures for online multiplayer (creative director's direction)
 **Glossary:** the CD uses **"prod gen"** to mean **procedurally generated**.
 Online multiplayer matches should paint **prod gen pictures**: a fresh, seeded picture each

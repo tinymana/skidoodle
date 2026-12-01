@@ -37,6 +37,8 @@ src/
   net/           leaderboard.ts (types, profile) · localBackend.ts · supabaseBackend.ts (RPC via fetch)
                  config.ts (online settings) · index.ts (picks the backend)
   dev/           tuningPanel.ts (prototype-only live tuning)
+  ui/            layout.ts (desktop/landscape/portrait) · touchControls.ts (joystick + buttons)
+                 buttons.ts (tappable retro buttons) · playTouch.ts (phone HUD/results/pause)
   site/          site.css · notes.ts (Markdown dev-notes viewer) · img/ (screenshots)
   main.ts        bootstrap, scene switching, integer canvas scaling
 index.html       website home · play/index.html (game) · notes/index.html (dev notes)
@@ -66,6 +68,14 @@ Vite multi-page build (`vite.config.ts`): home, `/play/`, `/notes/`. `base: './'
 relative so the site works under GitHub Pages' `/skidoodle/` sub-path. The notes page bundles
 `devlog/*.md` and the root docs at build time and renders them with `marked` (dev dependency,
 MIT) — no server, no runtime fetches.
+
+## Mobile layout
+
+`computeLayout()` (src/ui/layout.ts) chooses the logical canvas size from the window and touch
+capability; CSS scales it. Scenes keep their desktop `render()` and add `renderTouch()` for phone
+layouts. Pointer events (touch or mouse) go first to the on-screen controls during play, then to
+the immediate-mode button registry. `?touch=1` forces phone mode on desktop; `?lb=local` forces
+the device-local leaderboard (used by automated tests).
 
 ## Resolution
 

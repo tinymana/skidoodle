@@ -3,7 +3,6 @@ import { Sfx } from './audio/sfx';
 import { createTuningPanel } from './dev/tuningPanel';
 import { InputCollector } from './engine/input';
 import { startLoop } from './engine/loop';
-import { SCREEN_HEIGHT, SCREEN_WIDTH } from './game/constants';
 import { PlayScene } from './game/playScene';
 import { loadSettings } from './game/settings';
 import { TitleScene } from './game/titleScene';
@@ -12,29 +11,52 @@ import { ProfileScene } from './game/profileScene';
 import { ShameScene } from './game/shameScene';
 import { loadProfile, type Profile, saveProfile } from './net/leaderboard';
 import type { PictureTemplate } from './templates/types';
+import { beginButtonFrame, cancelPress, debugButtons, pressAt, releaseAt } from './ui/buttons';
+import { computeLayout, detectTouch, type Layout } from './ui/layout';
+import { renderPlayTouch } from './ui/playTouch';
+import { controlRects, TouchControls } from './ui/touchControls';
 import './style.css';
 
 const canvas = document.getElementById('game') as HTMLCanvasElement;
-canvas.width = SCREEN_WIDTH;
-canvas.height = SCREEN_HEIGHT;
 const ctx = canvas.getContext('2d', { alpha: false })!;
-ctx.imageSmoothingEnabled = false;
+const homeLink = document.getElementById('home-link');
 
-/** Integer-scale the canvas to fit the window (pixel-perfect). */
+/** Current responsive layout (desktop / touch landscape / touch portrait). */
+let touch = detectTouch();
+let layout: Layout = computeLayout(window.innerWidth, window.innerHeight, touch);
+
+/** Window size minus any notch / home-bar safe areas (touch layouts pad for them). */
+function available(): [number, number] {
+  document.body.classList.toggle('touch', touch);
+  const cs = getComputedStyle(document.body);
+  const px = (v: string) => parseFloat(v) || 0;
+  return [
+    window.innerWidth - px(cs.paddingLeft) - px(cs.paddingRight),
+    window.innerHeight - px(cs.paddingTop) - px(cs.paddingBottom),
+  ];
+}
+
 function fit(): void {
-  const scale = Math.max(1, Math.floor(Math.min(window.innerWidth / SCREEN_WIDTH, window.innerHeight / SCREEN_HEIGHT)));
-  const fractional = Math.min(window.innerWidth / SCREEN_WIDTH, window.innerHeight / SCREEN_HEIGHT);
-  const s = scale >= 1 && fractional >= 1 ? scale : fractional;
-  canvas.style.width = `${SCREEN_WIDTH * s}px`;
-  canvas.style.height = `${SCREEN_HEIGHT * s}px`;
+  const [w, h] = available();
+  layout = computeLayout(w, h, touch);
+  if (canvas.width !== layout.vw || canvas.height !== layout.vh) {
+    canvas.width = layout.vw;
+    canvas.height = layout.vh;
+  }
+  ctx.imageSmoothingEnabled = false;
+  canvas.style.width = `${Math.floor(layout.vw * layout.scale)}px`;
+  canvas.style.height = `${Math.floor(layout.vh * layout.scale)}px`;
+  document.body.classList.toggle('touch', touch);
 }
 window.addEventListener('resize', fit);
+window.addEventListener('orientationchange', () => setTimeout(fit, 100));
 fit();
 
 const settings = loadSettings();
 const input = new InputCollector(window);
 const sfx = new Sfx();
 const tuning = createTuningPanel(settings);
+const controls = new TouchControls(input, () => togglePause());
 
 type Scene = TitleScene | MenuScene | PlayScene | ProfileScene | ShameScene;
 let scene: Scene = new TitleScene();
@@ -46,7 +68,26 @@ let guest = false;
 function startPractice(t: PictureTemplate): void {
   sfx.unlock();
   input.clearLatched();
+  controls.reset();
   scene = new PlayScene(t, settings, sfx, profile);
+}
+
+function togglePause(): void {
+  if (!(scene instanceof PlayScene) || scene.ended) return;
+  scene.paused = !scene.paused;
+  if (scene.paused) sfx.setScrape(0, false);
+  controls.reset();
+}
+
+function switchPlayer(): void {
+  profile = null;
+  saveProfile(null);
+  scene = new ProfileScene();
+}
+
+function playAsGuest(): void {
+  guest = true;
+  scene = new MenuScene(profile);
 }
 
 function toMenu(): void {
@@ -61,10 +102,8 @@ function handleMenuKeys(): void {
   for (const { code, key } of input.takePressed()) {
     if (code === 'Backquote') tuning.toggle();
     else if (scene instanceof ProfileScene) {
-      if (code === 'Escape') {
-        guest = true;
-        scene = new MenuScene(profile);
-      } else scene.key(code, key);
+      if (code === 'Escape') playAsGuest();
+      else scene.key(code, key);
     } else if (code === 'KeyM') sfx.toggleMute();
     else if (scene instanceof TitleScene) {
       if (isEnter(code) || code === 'Space') toMenu();
@@ -75,20 +114,15 @@ function handleMenuKeys(): void {
       else if (code === 'ArrowDown' || code === 'KeyS') { scene.move(1); sfx.select(); }
       else if (isEnter(code) || code === 'Space') startPractice(scene.current);
       else if (code === 'KeyH') scene = new ShameScene();
-      else if (code === 'KeyL') {
-        profile = null;
-        saveProfile(null);
-        scene = new ProfileScene();
-      } else if (code === 'Escape') scene = new TitleScene();
+      else if (code === 'KeyL') switchPlayer();
+      else if (code === 'Escape') scene = new TitleScene();
     } else {
       if (scene.showingResults && (isEnter(code) || code === 'KeyR')) startPractice(scene.template);
       else if (code === 'Escape') {
         if (scene.paused || scene.ended) toMenu();
         else scene.paused = true;
-      } else if (code === 'KeyP' && !scene.ended) {
-        scene.paused = !scene.paused;
-        if (scene.paused) sfx.setScrape(0, false);
-      } else if (code === 'KeyR' && scene.paused) startPractice(scene.template);
+      } else if (code === 'KeyP' && !scene.ended) togglePause();
+      else if (code === 'KeyR' && scene.paused) startPractice(scene.template);
     }
   }
 }
@@ -118,6 +152,94 @@ function pollPad(): void {
   }
 }
 
+// --- Pointer input (touch and mouse): on-screen controls and tappable buttons ---
+function toLogical(e: PointerEvent): [number, number] {
+  const r = canvas.getBoundingClientRect();
+  return [((e.clientX - r.left) / r.width) * layout.vw, ((e.clientY - r.top) / r.height) * layout.vh];
+}
+const controlPointers = new Set<number>();
+
+function controlsActive(): boolean {
+  return layout.touch && scene instanceof PlayScene && !scene.ended && !scene.paused;
+}
+
+canvas.addEventListener('pointerdown', (e) => {
+  sfx.unlock();
+  if (e.pointerType === 'touch' && !touch) {
+    touch = true; // a touch screen we didn't detect up front
+    fit();
+  }
+  canvas.setPointerCapture?.(e.pointerId);
+  const [x, y] = toLogical(e);
+  if (controlsActive() && controls.down(e.pointerId, x, y, layout)) {
+    controlPointers.add(e.pointerId);
+    e.preventDefault();
+    return;
+  }
+  if (pressAt(x, y)) e.preventDefault();
+  else if (scene instanceof TitleScene && layout.mode === 'desktop') toMenu(); // click anywhere to start
+});
+canvas.addEventListener('pointermove', (e) => {
+  if (controlPointers.has(e.pointerId)) {
+    const [x, y] = toLogical(e);
+    controls.move(e.pointerId, x, y, layout);
+  }
+});
+const endPointer = (e: PointerEvent, cancelled: boolean) => {
+  if (controlPointers.delete(e.pointerId)) {
+    controls.up(e.pointerId);
+    return;
+  }
+  if (cancelled) cancelPress();
+  else {
+    const [x, y] = toLogical(e);
+    releaseAt(x, y);
+  }
+};
+canvas.addEventListener('pointerup', (e) => endPointer(e, false));
+canvas.addEventListener('pointercancel', (e) => endPointer(e, true));
+canvas.addEventListener('contextmenu', (e) => e.preventDefault());
+
+function render(): void {
+  beginButtonFrame();
+  if (homeLink) homeLink.hidden = !(scene instanceof TitleScene);
+  const L = layout;
+  if (!L.touch) {
+    scene.render(ctx);
+    return;
+  }
+  if (scene instanceof PlayScene) {
+    ctx.fillStyle = '#fff';
+    ctx.fillRect(0, 0, L.vw, L.vh);
+    scene.touchHints = true;
+    scene.panelsElsewhere = L.mode === 'portrait';
+    ctx.save();
+    ctx.translate(L.gameX, L.gameY);
+    ctx.beginPath();
+    // Portrait hides the small HUD row above the arena (a big HUD is drawn below).
+    if (L.mode === 'portrait') ctx.rect(0, 24, 480, 336);
+    else ctx.rect(0, 0, 480, 360);
+    ctx.clip();
+    scene.render(ctx);
+    ctx.restore();
+    const play = scene;
+    renderPlayTouch(ctx, L, play, controls, {
+      retry: () => startPractice(play.template),
+      menu: () => toMenu(),
+      togglePause,
+    });
+  } else if (scene instanceof TitleScene) scene.renderTouch(ctx, L, { start: toMenu });
+  else if (scene instanceof MenuScene) {
+    scene.renderTouch(ctx, L, {
+      start: (t) => startPractice(t),
+      shame: () => (scene = new ShameScene()),
+      switchPlayer,
+      back: () => (scene = new TitleScene()),
+    });
+  } else if (scene instanceof ProfileScene) scene.renderTouch(ctx, L, playAsGuest);
+  else if (scene instanceof ShameScene) scene.renderTouch(ctx, L, () => (scene = new MenuScene(profile)));
+}
+
 startLoop({
   tick() {
     handleMenuKeys();
@@ -129,10 +251,12 @@ startLoop({
       profile = scene.done;
       scene = new MenuScene(profile);
     }
+    if (!controlsActive() && controlPointers.size) {
+      controlPointers.clear();
+      controls.reset();
+    }
   },
-  render() {
-    scene.render(ctx);
-  },
+  render,
 });
 
 // Expose a tiny debug hook for automated smoke tests.
@@ -140,4 +264,9 @@ startLoop({
   get scene() {
     return scene;
   },
+  get layout() {
+    return layout;
+  },
+  buttons: debugButtons,
+  controls: () => controlRects(layout),
 };

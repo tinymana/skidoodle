@@ -8,6 +8,15 @@ import { TEMPLATES } from '../templates/registry';
 import type { PictureTemplate } from '../templates/types';
 import { ARENA_HEIGHT, ARENA_WIDTH, SCREEN_HEIGHT, SCREEN_WIDTH } from './constants';
 import { loadBest } from './settings';
+import { button } from '../ui/buttons';
+import type { Layout, Rect } from '../ui/layout';
+
+export interface MenuActions {
+  start(t: PictureTemplate): void;
+  shame(): void;
+  switchPlayer(): void;
+  back(): void;
+}
 import { leaderboard } from '../net';
 import type { Board, Profile } from '../net/leaderboard';
 
@@ -138,5 +147,110 @@ export class MenuScene {
     drawTextAligned(ctx, 'H: Yeti Hall of Shame', 340, 302, 'center', '#e8202a');
     const who = this.profile ? `Player ${this.profile.initials} · L: switch` : 'Guest (not ranked) · L: sign in';
     drawTextAligned(ctx, who, 340, 316, 'center', this.profile ? '#20a838' : '#808080');
+  }
+
+  /** Select a picture by index (taps). */
+  select(i: number): void {
+    selected = i;
+  }
+
+  /** Phone layout: big picture buttons, preview, top-3 boards and a SKI button. */
+  renderTouch(ctx: CanvasRenderingContext2D, L: Layout, act: MenuActions): void {
+    ctx.fillStyle = '#fff';
+    ctx.fillRect(0, 0, L.vw, L.vh);
+    const portrait = L.mode === 'portrait';
+    const t = this.current;
+
+    // --- Picture buttons: 2 columns, grouped by tier --------------------------
+    const listX = 8;
+    const listW = portrait ? L.vw - 16 : Math.min(Math.floor(L.vw * 0.56), 420) - 12;
+    const colW = Math.floor((listW - 6) / 2);
+    const rowH = portrait ? 40 : 32;
+    let y = portrait ? 48 : 30;
+    drawTextAligned(ctx, 'Choose a picture', portrait ? L.vw / 2 : listX + listW / 2, portrait ? 12 : 8, 'center', '#3020b0', portrait ? 3 : 2);
+    let tier = 0;
+    let col = 0;
+    this.templates.forEach((tp, i) => {
+      if (tp.tier !== tier) {
+        if (col === 1) { y += rowH + 6; col = 0; }
+        tier = tp.tier;
+        drawText(ctx, `TIER ${tp.tier} · ${TIER_NAMES[tp.tier].toUpperCase()}`, listX + 2, y + 2, '#808080');
+        y += 14;
+      }
+      const r: Rect = { x: listX + col * (colW + 6), y, w: colW, h: rowH };
+      const best = loadBest(tp.id);
+      button(ctx, r, tp.name + (best?.time !== undefined ? ' *' : ''), () => {
+        if (i === selected) act.start(tp);
+        else this.select(i);
+      }, { selected: i === selected, scale: 2 });
+      col++;
+      if (col === 2) { col = 0; y += rowH + 6; }
+    });
+    if (col === 1) y += rowH + 6;
+
+    // --- Preview + boards ------------------------------------------------------
+    const px = portrait ? 8 : listX + listW + 12;
+    const pw = portrait ? L.vw - 16 : L.vw - px - 8;
+    let py = portrait ? y + 4 : 8;
+    const th = thumbFor(t);
+    const k = portrait ? 1.25 : Math.min(1, (pw - 8) / th.width, 0.85);
+    const tw = Math.round(th.width * k);
+    const thh = Math.round(th.height * k);
+    const thumbX = portrait ? px : px + Math.round((pw - tw) / 2);
+    ctx.fillStyle = '#000';
+    ctx.fillRect(thumbX - 2, py - 2, tw + 4, thh + 4);
+    ctx.imageSmoothingEnabled = false;
+    ctx.drawImage(th, thumbX, py, tw, thh);
+    const best = loadBest(t.id);
+    const info = [`Tier ${t.tier} · ${TIER_NAMES[t.tier]}`, `Time ${formatTime(t.timeLimit)}`, `Best ${best?.time !== undefined ? formatTime(best.time) : '--'}`];
+    if (portrait) {
+      const ix = px + tw + 12;
+      drawText(ctx, t.name, ix, py + 4, '#000', 2);
+      info.forEach((line, i) => drawText(ctx, line, ix, py + 30 + i * 18, '#404040', 2));
+      t.colors.forEach((c, i) => {
+        ctx.fillStyle = '#000';
+        ctx.fillRect(ix + i * 22, py + 92, 18, 18);
+        ctx.fillStyle = swatch(colorIndex(c)).base;
+        ctx.fillRect(ix + i * 22 + 2, py + 94, 14, 14);
+      });
+      py += thh + 14;
+    } else {
+      py += thh + 6;
+      drawTextAligned(ctx, t.name, px + pw / 2, py, 'center', '#000', 2);
+      drawTextAligned(ctx, info.join(' · '), px + pw / 2, py + 18, 'center', '#606060');
+      py += 32;
+    }
+
+    const board = this.boards.get(t.id);
+    const bs = portrait ? 2 : 1;
+    const lh = portrait ? 22 : 11;
+    const colBW = Math.floor(pw / 2);
+    for (const [ci, title, key] of [[0, 'FASTEST', 'fastest'], [1, 'MOST ACCURATE', 'accurate']] as const) {
+      const bx = px + ci * colBW;
+      drawText(ctx, title, bx, py, '#3020b0', bs);
+      for (let i = 0; i < 3; i++) {
+        const e = board?.[key][i];
+        const ry = py + lh + 4 + i * lh;
+        drawText(ctx, `${i + 1}`, bx, ry, '#808080', bs);
+        if (!board) { if (i === 0) drawText(ctx, this.boardError.has(t.id) ? 'offline' : '...', bx + 10 * bs, ry, '#a0a0a0', bs); continue; }
+        if (!e) { drawText(ctx, '---', bx + 10 * bs, ry, '#c0c0c0', bs); continue; }
+        const mine = this.profile?.initials === e.initials;
+        drawText(ctx, e.initials, bx + 10 * bs, ry, mine ? '#e8202a' : '#000', bs);
+        const v = key === 'fastest' ? formatTime(e.timeMs / 1000) : `${(e.accuracy * 100).toFixed(1)}%`;
+        drawTextAligned(ctx, v, bx + colBW - 8, ry, 'right', '#000', bs);
+      }
+    }
+    py += lh * 4 + 10;
+
+    // --- Actions -----------------------------------------------------------------
+    const skiH = portrait ? 60 : 44;
+    const barH = portrait ? 48 : 34;
+    const barY = L.vh - barH - 8;
+    const skiY = portrait ? Math.min(py, barY - skiH - 10) : barY - skiH - 8;
+    button(ctx, { x: px, y: skiY, w: pw, h: skiH }, `SKI! ${t.name}`, () => act.start(t), { scale: portrait ? 3 : 2, fill: '#c0c4f8' });
+    const bw = Math.floor((pw - 12) / 3);
+    button(ctx, { x: px, y: barY, w: bw, h: barH }, 'YETI SHAME', act.shame, { color: '#e8202a' });
+    button(ctx, { x: px + bw + 6, y: barY, w: bw, h: barH }, this.profile ? `PLAYER ${this.profile.initials}` : 'SIGN IN', act.switchPlayer, { color: this.profile ? '#20a838' : '#000' });
+    button(ctx, { x: px + 2 * (bw + 6), y: barY, w: bw, h: barH }, 'BACK', act.back);
   }
 }
