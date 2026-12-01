@@ -34,11 +34,14 @@ src/
   render/        font.ts (original 5×7 bitmap font) · paintLayer.ts (visual paint, guide)
                  ui.ts (retro panels/bars) · sprites/ (text-authored pixel sprites)
   audio/         sfx.ts (synthesised WebAudio placeholder SFX)
+  net/           leaderboard.ts (types, profile) · localBackend.ts · supabaseBackend.ts (RPC via fetch)
+                 config.ts (online settings) · index.ts (picks the backend)
   dev/           tuningPanel.ts (prototype-only live tuning)
   site/          site.css · notes.ts (Markdown dev-notes viewer) · img/ (screenshots)
   main.ts        bootstrap, scene switching, integer canvas scaling
 index.html       website home · play/index.html (game) · notes/index.html (dev notes)
 devlog/          dated Markdown dev-log entries shown on the website
+supabase/        migrations/ (leaderboard schema + locked-down RPC functions)
 .github/         workflows/pages.yml (test, build, deploy to GitHub Pages)
 tests/           unit, simulation, determinism and completability tests
 dev/sprites.html dev-only asset preview page

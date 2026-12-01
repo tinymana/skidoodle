@@ -117,6 +117,10 @@ export class Sfx {
   paintOn(): void { this.tone(660, 0.06, 'square', 0.15); this.tone(990, 0.08, 'square', 0.15, 0.05); }
   paintOff(): void { this.tone(660, 0.06, 'square', 0.15); this.tone(440, 0.08, 'square', 0.15, 0.05); }
   color(): void { this.tone(1200, 0.05, 'square', 0.12); }
+  /** Accuracy reached the threshold: the finish gate opens. */
+  gateOpen(): void {
+    [660, 880, 1320].forEach((f, i) => this.tone(f, 0.1, 'square', 0.18, i * 0.07));
+  }
   /** Skied through a paint bucket. */
   splash(): void {
     this.noise(0.18, 2500, 0.25);

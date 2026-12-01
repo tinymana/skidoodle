@@ -10,6 +10,10 @@ major design decisions.
 - Original assets only (inspired by SkiFree, never copied). Log assets in ASSET_MANIFEST.md.
 - No paid services or recurring costs without approval.
 - Don't build ahead of the approved phase (see ROADMAP.md).
+- **Mobile-first, every project (studio rule from the CD):** most players are on phones. Every
+  game must fit and be fully playable on a phone in 9:16 portrait and in landscape (touch controls,
+  tappable menus), while keeping desktop keyboard/gamepad play great. Test phone viewports
+  (e.g. 390×844 portrait, 844×390 landscape) for every UI change.
 
 ## Engineering rules
 - The simulation must stay deterministic: fixed tick (`engine/loop.ts`), input via `InputFrame`

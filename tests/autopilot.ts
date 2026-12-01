@@ -147,7 +147,7 @@ export function planRoute(t: PictureTemplate): Stroke[] {
  */
 export function touchUp(round: Round, t: PictureTemplate, maxPasses = 40): void {
   const m = round.masks;
-  for (let pass = 0; pass < maxPasses && round.phase === 'playing'; pass++) {
+  for (let pass = 0; pass < maxPasses && round.phase === 'playing' && !round.gateOpen; pass++) {
     const s = round.skier;
     let best = -1;
     let bestD = Infinity;
@@ -174,4 +174,26 @@ export function touchUp(round: Round, t: PictureTemplate, maxPasses = 40): void 
     strokes.push({ points: [[tx - ux * 3, ty - uy * 3], [tx + ux * 4, ty + uy * 4]], paint: true, speed: 30 });
     runBot(round, strokes, 40, 6);
   }
+}
+
+/** Once the gate is open, ski up through the finish gate (paint off). */
+export function goToFinish(round: Round): void {
+  if (round.phase !== 'playing' || !round.gateOpen) return;
+  const { x, y } = round.finish;
+  runBot(
+    round,
+    [
+      { points: [[x, y + 40]], paint: false, speed: TRAVEL_SPEED },
+      { points: [[x, y + 20], [x, y - 2]], paint: false, speed: TRAVEL_SPEED },
+    ],
+    TRAVEL_SPEED,
+    8,
+  );
+}
+
+/** Full autopilot run: route, touch-ups until the gate opens, then the finish gate. */
+export function autopilot(round: Round, t: PictureTemplate): void {
+  runBot(round, planRoute(t), PAINT_SPEED, 8);
+  touchUp(round, t);
+  goToFinish(round);
 }

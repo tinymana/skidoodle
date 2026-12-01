@@ -53,8 +53,8 @@ export class InputCollector {
   private keys = new Set<string>();
   private latched = 0;
   private prevPad = 0;
-  /** Raw key presses since last poll, for menus. */
-  private pressedCodes: string[] = [];
+  /** Raw key presses since last poll, for menus and text entry. */
+  private pressedKeys: Array<{ code: string; key: string }> = [];
 
   constructor(target: Window, bindings: KeyBindings = DEFAULT_BINDINGS) {
     this.bindings = bindings;
@@ -62,7 +62,7 @@ export class InputCollector {
       if (isGameKey(e.code, this.bindings)) e.preventDefault();
       if (e.repeat) return;
       this.keys.add(e.code);
-      this.pressedCodes.push(e.code);
+      this.pressedKeys.push({ code: e.code, key: e.key });
       for (const a of Object.keys(this.bindings) as Action[]) {
         if (this.bindings[a].includes(e.code) && HELD[a] & EDGE_MASK) this.latched |= HELD[a];
       }
@@ -71,10 +71,10 @@ export class InputCollector {
     target.addEventListener('blur', () => this.keys.clear());
   }
 
-  /** Menu helper: returns and clears raw key codes pressed since last call. */
-  takePressed(): string[] {
-    const p = this.pressedCodes;
-    this.pressedCodes = [];
+  /** Menu helper: returns and clears raw key presses since last call. */
+  takePressed(): Array<{ code: string; key: string }> {
+    const p = this.pressedKeys;
+    this.pressedKeys = [];
     return p;
   }
 

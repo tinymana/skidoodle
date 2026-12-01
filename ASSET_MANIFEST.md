@@ -14,6 +14,8 @@ Master visual reference: `public/reference/title-reference.png` (supplied by the
 | Paint palette (8 colours + shades + guide tints) | `src/paint/palette.ts` | |
 | Paint bucket (palette-swapped, 8 colours), eraser station | `src/render/sprites/stations.ts` | Placeholder |
 | 11 new picture templates (Tiers 1–2) | `src/templates/data/` | Original designs |
+| Finish gate (slalom flags, chequered line), drawn in code | `src/game/playScene.ts` | Placeholder |
+| SFX: gate open jingle | `src/audio/sfx.ts` | Synthesised |
 | SFX: bucket splash | `src/audio/sfx.ts` | Synthesised |
 | Yeti: 2 walk frames + roar (22×26), mirrored | `src/render/sprites/yeti.ts` | Comedic placeholder |
 | SFX: yeti growl (warning), yeti roar (hit) | `src/audio/sfx.ts` | Synthesised |

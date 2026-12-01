@@ -3,6 +3,12 @@
 ## [Unreleased]
 
 ### Added
+- Finish gate: reaching 90% opens it; skiing through it stops the clock (D-015).
+- Leaderboard: sign in with 3 initials + 6-digit PIN; top 3 fastest and most accurate per
+  picture in the menu; results announce top-3 places; Yeti Hall of Shame (H) (D-016).
+  Device-local now; Supabase backend and SQL migration ready for approval.
+- Yeti hits erase your drawing; the yeti now meanders, pauses and charges at irregular moments (D-017).
+- Mobile-first studio rule added to CLAUDE.md; mobile approach proposed (D-018).
 - Phase 2 Batch A: paint buckets (instant colour switch) and an eraser station on every picture.
 - 11 new pictures: Heart, Star, Circle, Lightning Bolt, Triangle (Tier 1); Christmas Tree,
   Snowman, Mushroom, Flower, Ice Cream Cone, Umbrella (Tier 2).

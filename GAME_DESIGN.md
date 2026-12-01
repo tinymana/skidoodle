@@ -16,7 +16,8 @@ Living design document. Approved mechanics must not change silently: propose cha
 2. Quick 3-2-1 countdown (1.8 s, a beep per number), then GO. **Paint starts off**: press E
    where you want your first stroke to begin.
 3. Ski over the guide to paint it. Live accuracy + timer in the HUD.
-4. Reach the threshold (default **90%**) → finished; your time is recorded.
+4. Reach the threshold (default **90%**) → the **finish gate** opens at the top of the snow.
+   Ski through it to stop the clock (or keep painting first to raise accuracy).
 5. Otherwise the round ends at the time limit (smiley: **60 s**; each template sets its own).
 6. Results panel: target vs. your painting, time, accuracy, coverage, stray paint, best time.
 
@@ -117,11 +118,20 @@ tiny dots (e.g. snowman buttons) were cut back after autopilot testing.
 
 ## Yeti crossings (implemented — D-012)
 
-Twice per round (never in the first 10 s) a yeti walks straight across the arena,
-aimed through the picture. A blinking **YETI!** marker and a growl show where it will appear
-1.5 s ahead. Touching it knocks you over (same crash recovery as trees, plus a ROAR!); it can't
-be jumped. Timing and paths come from the round seed, so every player in a round sees the same
+Twice per round, at irregular moments (after 10 s, at least 8 s apart), a yeti wanders across
+the arena and through the picture: it sways, drifts sideways, sometimes stops and sometimes
+charges at double speed. A blinking **YETI!** marker and a growl show where it will appear 1.5 s
+ahead. Touching it knocks you over (ROAR!) and **erases your whole drawing** (D-017); it can't be
+jumped. Timing and paths come from the round seed, so every player in a round sees the same
 yeti. The results screen counts **Yeti wipeouts**. Tunable: crossings per round, walking speed.
+
+## Leaderboard (implemented — D-016)
+
+Sign in with 3 initials and a 6-digit PIN (Esc plays as a guest, unranked). Each picture keeps a
+**top 3 fastest** and **top 3 most accurate** (best run per player, finish-gate runs only), shown
+in the picture menu and announced on the results screen ("TOP 3! #1 FASTEST"). **H** in the menu
+opens the **Yeti Hall of Shame**. Runs are stored on this device until the online leaderboard is
+switched on.
 
 ## Replays (planned — D-011)
 

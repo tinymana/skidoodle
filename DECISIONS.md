@@ -23,6 +23,10 @@ are easy to change.
 | D-012 | Yeti crossings in every round (seeded, identical for all players) | Approved (2026-11-30) |
 | D-013 | Shorter rounds: 60 s smiley, 1.8 s countdown, paint starts off | Approved (2026-11-30) |
 | D-014 | Paint buckets switch colour instantly; eraser station; Q limited to the picture's colours | Approved (buckets, instant); rest proposed |
+| D-015 | Finish gate: 90% opens it, skiing through stops the clock | Approved (CD idea) |
+| D-016 | Leaderboard: 3 initials + 6-digit PIN; top 3 fastest + top 3 most accurate per picture; Yeti Hall of Shame | Approved (CD idea); online hosting awaiting approval |
+| D-017 | Yeti hit erases the whole drawing; yeti meanders, pauses and charges | Approved (CD idea) |
+| D-018 | Mobile-first: one responsive version, phone portrait + landscape | Open: approach proposed |
 
 ---
 
@@ -101,8 +105,8 @@ already needs these logs to validate results.
 
 ### D-012 — Yeti crossings in every round (creative director's idea)
 At random moments a yeti stomps straight across the canvas, through the picture. Touch it and
-you're knocked over (it can't be jumped). It disrupts you mid-drawing; it does **not** erase paint
-(erasing stays reserved for Yeti Mayhem).
+you're knocked over (it can't be jumped). It disrupts you mid-drawing. (Originally it did not erase paint;
+superseded by D-017: a hit now erases your whole drawing.)
 - **Every round, every mode** (CD decision), including standard Speed Sketch and record attempts.
 - **Fair and deterministic:** timing and paths come from the round seed, so in multiplayer every
   player meets the same yeti at the same moment on the same path. Daily Doodle uses a date seed.
@@ -127,3 +131,44 @@ you're knocked over (it can't be jumped). It disrupts you mid-drawing; it does *
 - **Proposed:** Q (practice only) cycles through the picture's own colours, not all eight.
 - **Proposed:** pictures start with their first colour loaded. Tier 1 time limits 45–60 s,
   Tier 2 75 s (Flower 90 s); Tier 2 tolerance band 10 px.
+
+### D-015 — Finish gate (creative director's idea)
+Reaching the accuracy threshold no longer ends the round. It **opens the finish gate** (two
+slalom flags at the top of the snow, "GATE OPEN!" banner, jingle); the clock stops when you ski
+through it. You can keep painting first to raise accuracy: a speed-vs-accuracy choice that feeds
+the two leaderboards. If accuracy drops below the threshold (e.g. a yeti erases your drawing) the
+gate closes again. Templates may override the gate position (`finish`); default top centre.
+
+### D-016 — Leaderboard and arcade profiles (creative director's idea; pulled forward from Phase 4)
+- Players sign in with **3 initials + a 6-digit PIN**. New initials are claimed on first use;
+  after that the PIN is required. Guests can play but aren't ranked.
+- Per picture: **top 3 fastest** and **top 3 most accurate** (best run per player; only runs
+  that crossed the finish gate count). Plus the all-time **Yeti Hall of Shame** (most yeti hits).
+- Two backends: device-local (works now, no server) and **Supabase** (shared online). The SQL is
+  in `supabase/migrations/`: tables locked behind RLS, access only through SECURITY DEFINER
+  functions, bcrypt-hashed PINs, 5-strike lockout, per-player rate limit. Tested against a real
+  Postgres (PGlite) before any deployment.
+- **Awaiting approval:** apply the migration to the existing `tiny-mana-jams` Supabase project
+  (free; adds only `skidoodle_*` tables/functions) and commit its public URL + publishable key.
+- Known limitation: scores are client-reported until Phase 3 adds server-side replay validation.
+  3-letter initials allow only 17,576 players (first come, first served).
+
+### D-017 — Meaner, less predictable yeti (creative director's idea)
+- A hit **erases your whole drawing** (tuning panel can soften to a 60 px chunk or none).
+- Crossings happen at irregular moments (after 10 s, ≥ 8 s apart, not in the last 6 s).
+- The yeti meanders toward and through the picture with a sway and sideways drift, sometimes
+  **stops** to look around and sometimes **charges** at double speed (with a growl). Still
+  seeded/deterministic, so every player in a round meets the same yeti.
+- The crash/roar animation is kept as-is (CD: "love the crash yeti animation").
+
+### D-018 — Mobile-first (OPEN — creative director's direction, approach proposed)
+CD direction: most players are on phones; every project must fit 9:16 portrait and landscape.
+Desktop play is loved as-is. Proposal for Ski Doodle: **one responsive version**, not two.
+Desktop stays exactly as it is; phones get touch controls and a layout per orientation:
+- **Landscape phone:** the full arena fills the screen height; thumb controls sit in the side
+  margins (left: 8-way joystick; right: Jump, Brake, Paint).
+- **Portrait phone:** the full arena across the top at phone width (the whole picture stays
+  visible, so no minimap needed), HUD below it, big thumb controls in the bottom half.
+- Menus and the sign-in screen become tappable (on-screen letter/number pad).
+- A scrolling world with a minimap fits the future SkiFree-style survival game better than this
+  painting game, where seeing the whole picture is the point.

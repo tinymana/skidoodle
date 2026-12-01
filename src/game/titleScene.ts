@@ -59,7 +59,7 @@ export class TitleScene {
     drawPanel(ctx, 110, 138, 260, 150);
     const blink = this.frame % 60 < 42;
     if (blink) drawTextAligned(ctx, '▶ Press ENTER to choose a picture', 240, 150, 'center', '#000');
-    drawTextAligned(ctx, '12 pictures to paint. Hit 90% to finish!', 240, 164, 'center', '#3858e8');
+    drawTextAligned(ctx, 'Hit 90%, then race to the FINISH gate!', 240, 164, 'center', '#3858e8');
     const lines: Array<[string, string]> = [
       ['WASD / Arrows', 'steer + push'],
       ['Shift', 'snowplow brake'],

@@ -125,4 +125,37 @@ describe('round flow', () => {
     expect(replay.skier.x).toBe(r.skier.x);
     expect(replay.score().accuracy).toBe(r.score().accuracy);
   });
+
+  it('reaching 90% opens the finish gate; only skiing through it stops the clock', () => {
+    const r = new Round(config({ countdown: 0.1 }));
+    while (r.phase === 'countdown') r.step(0);
+    r.masks.target.forEach((c, i) => c && r.grid.set(i, c)); // a perfect painting
+    r.step(0);
+    expect(r.events).toContain('gateOpen');
+    expect(r.gateOpen).toBe(true);
+    for (let i = 0; i < 60; i++) r.step(0);
+    expect(r.phase).toBe('playing'); // still running until the gate
+    // Losing accuracy closes the gate again.
+    r.grid.clear();
+    r.step(0);
+    expect(r.events).toContain('gateClose');
+    r.masks.target.forEach((c, i) => c && r.grid.set(i, c));
+    r.step(0);
+    const t = r.playTicks;
+    r.skier.x = r.finish.x;
+    r.skier.y = r.finish.y + 4;
+    r.step(0);
+    expect(r.phase).toBe('finished');
+    expect(r.finishTick).toBe(t + 1);
+    expect(r.finishAccuracy).toBe(1);
+  });
+
+  it('the finish gate does nothing while it is closed', () => {
+    const r = new Round(config({ countdown: 0.1 }));
+    while (r.phase === 'countdown') r.step(0);
+    r.skier.x = r.finish.x;
+    r.skier.y = r.finish.y;
+    r.step(0);
+    expect(r.phase).toBe('playing');
+  });
 });

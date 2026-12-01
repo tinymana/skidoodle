@@ -22,6 +22,7 @@ export function validateTemplate(t: PictureTemplate): PictureTemplate {
   const inArena = (x: number, y: number) => x >= 0 && y >= 0 && x <= ARENA_WIDTH && y <= ARENA_HEIGHT;
   if (!inArena(t.spawn.x, t.spawn.y)) fail('spawn outside arena');
   for (const o of t.obstacles) if (!inArena(o.x, o.y)) fail('obstacle outside arena');
+  if (t.finish && !inArena(t.finish.x, t.finish.y)) fail('finish gate outside arena');
   for (const st of t.stations) {
     if (!inArena(st.x, st.y)) fail('station outside arena');
     if (st.color !== 'eraser' && !t.colors.includes(st.color)) fail(`station colour "${st.color}" not listed in colors`);

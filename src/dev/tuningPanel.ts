@@ -44,6 +44,14 @@ const FIELDS: Field[] = [
     step: 1,
   },
   {
+    label: 'Yeti erase (0 none, 1 chunk, 2 all)',
+    get: (s) => ['none', 'chunk', 'all'].indexOf(s.yeti.erase),
+    set: (s, v) => (s.yeti.erase = (['none', 'chunk', 'all'] as const)[v]),
+    min: 0,
+    max: 2,
+    step: 1,
+  },
+  {
     label: 'Yeti speed',
     get: (s) => s.yeti.speed,
     set: (s, v) => (s.yeti.speed = v),

@@ -21,6 +21,9 @@ Status key: ✅ done · 🟡 in progress / awaiting review · ⬜ not started
 
 ## Phase 2 — Arcade experience 🟡 (next)
 
+- ✅ Finish gate, meaner yeti (erases your drawing), leaderboard with initials + PIN and the
+  Yeti Hall of Shame (pulled forward from Phase 4; online hosting awaiting approval)
+- 🟡 Mobile-first layout + touch controls (D-018, approach awaiting approval)
 - ✅ Batch A: paint buckets + eraser station, 12 pictures (Tiers 1–2), picture-select menu,
   autopilot check for every picture
 

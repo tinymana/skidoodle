@@ -9,86 +9,121 @@ import { config, DIRS, hashBytes } from './helpers';
 const yetiOn = (seed: number, extra = {}) =>
   config({ seed, countdown: 0.1, yeti: { ...DEFAULT_YETI }, ...extra });
 
-function playIdle(r: Round): string[] {
+function playIdle(r: Round, cb?: () => void): string[] {
   const events: string[] = [];
   while (r.phase === 'countdown') r.step(0);
   while (r.phase === 'playing') {
     r.step(0);
     events.push(...r.events);
+    cb?.();
   }
   return events;
 }
 
+/** Park the skier far from everything so idle tests don't get hit. */
+function parkSkier(r: Round) {
+  r.skier.x = 4;
+  r.skier.y = 4;
+}
+
 describe('yeti crossings', () => {
-  it('plans 2 crossings in a 60 s round, both early enough to fully cross', () => {
-    for (let seed = 1; seed < 50; seed++) {
+  it('plans 2 crossings at irregular moments: after 10 s, at least 8 s apart, 6 s before the end', () => {
+    const gaps = new Set<number>();
+    for (let seed = 1; seed < 80; seed++) {
       const ys = planYetis(seed, DEFAULT_YETI, 60, ARENA_WIDTH, ARENA_HEIGHT, 240, 168);
       expect(ys).toHaveLength(2);
       expect(ys[0].enterTick).toBeGreaterThanOrEqual(10 * TICK_RATE);
-      expect(ys[1].enterTick).toBeLessThan(56 * TICK_RATE);
-    }
-  });
-
-  it('plans 2 crossings per round, spread through the round, after a quiet start', () => {
-    for (let seed = 1; seed < 50; seed++) {
-      const ys = planYetis(seed, DEFAULT_YETI, 90, ARENA_WIDTH, ARENA_HEIGHT, 240, 168);
-      expect(ys).toHaveLength(2);
-      expect(ys[0].enterTick).toBeGreaterThanOrEqual(10 * TICK_RATE);
-      expect(ys[1].enterTick).toBeGreaterThan(ys[0].enterTick);
-      expect(ys[1].enterTick).toBeLessThan(90 * TICK_RATE);
+      expect(ys[1].enterTick - ys[0].enterTick).toBeGreaterThanOrEqual(8 * TICK_RATE - 1);
+      expect(ys[1].enterTick).toBeLessThanOrEqual(54 * TICK_RATE);
       for (const y of ys) expect(y.warnTick).toBe(y.enterTick - DEFAULT_YETI.warning * TICK_RATE);
+      gaps.add(Math.round((ys[1].enterTick - ys[0].enterTick) / TICK_RATE));
     }
-    expect(planYetis(1, { ...DEFAULT_YETI, crossings: 0 }, 90, 480, 336, 240, 168)).toHaveLength(0);
+    expect(gaps.size).toBeGreaterThan(10); // timing genuinely varies
+    expect(planYetis(1, { ...DEFAULT_YETI, crossings: 0 }, 60, 480, 336, 240, 168)).toHaveLength(0);
   });
 
   it('is identical for the same seed and different for different seeds', () => {
-    const a = planYetis(7, DEFAULT_YETI, 90, 480, 336, 240, 168);
-    const b = planYetis(7, DEFAULT_YETI, 90, 480, 336, 240, 168);
-    const c = planYetis(8, DEFAULT_YETI, 90, 480, 336, 240, 168);
+    const a = planYetis(7, DEFAULT_YETI, 60, 480, 336, 240, 168);
+    const b = planYetis(7, DEFAULT_YETI, 60, 480, 336, 240, 168);
+    const c = planYetis(8, DEFAULT_YETI, 60, 480, 336, 240, 168);
     expect(a).toEqual(b);
     expect(a).not.toEqual(c);
   });
 
-  it('warns, walks through the arena (past the picture) and leaves', () => {
-    const r = new Round(yetiOn(3));
-    const events = playIdle(r);
-    expect(events.filter((e) => e === 'yetiWarn')).toHaveLength(2);
-    expect(events.filter((e) => e === 'yetiEnter')).toHaveLength(2);
-    for (const y of r.yetis) expect(y.phase).toBe('gone');
-    // Each path passes near the picture centre.
-    for (const y of r.yetis) {
-      const t = (240 - y.x0) * y.dx + (166 - y.y0) * y.dy;
-      const px = y.x0 + y.dx * t - 240;
-      const py = y.y0 + y.dy * t - 166;
-      expect(Math.sqrt(px * px + py * py)).toBeLessThan(80);
+  it('warns first, then wanders through the picture, pausing and charging, and leaves', () => {
+    let modes = new Set<string>();
+    let closest = Infinity;
+    let charges = 0;
+    for (let seed = 1; seed <= 10; seed++) {
+      const r = new Round(yetiOn(seed));
+      const events = playIdle(r, () => {
+        parkSkier(r);
+        for (const y of r.yetis) {
+          if (y.phase !== 'walking') continue;
+          modes.add(y.mode);
+          closest = Math.min(closest, Math.hypot(y.x - 240, y.y - 166));
+        }
+      });
+      expect(events.indexOf('yetiWarn')).toBeLessThan(events.indexOf('yetiEnter'));
+      expect(events.filter((e) => e === 'yetiEnter')).toHaveLength(2);
+      charges += events.filter((e) => e === 'yetiCharge').length;
+      // Yetis that had time to cross have left (a late one may still be on screen at time-up).
+      for (const y of r.yetis) if (y.enterTick < r.playTicks - 20 * TICK_RATE) expect(y.phase).toBe('gone');
     }
+    expect([...modes].sort()).toEqual(['charge', 'pause', 'walk']);
+    expect(charges).toBeGreaterThan(0);
+    expect(closest).toBeLessThan(60); // it goes through the picture
   });
 
-  it('the warning always comes before the yeti appears', () => {
-    const r = new Round(yetiOn(11));
-    const events = playIdle(r);
-    const firstWarn = events.indexOf('yetiWarn');
-    const firstEnter = events.indexOf('yetiEnter');
-    expect(firstWarn).toBeGreaterThanOrEqual(0);
-    expect(firstWarn).toBeLessThan(firstEnter);
+  it('does not walk in a straight line', () => {
+    const r = new Round(yetiOn(4));
+    const headings: number[] = [];
+    playIdle(r, () => {
+      parkSkier(r);
+      const y = r.yetis[0];
+      if (y.phase === 'walking') headings.push(Math.atan2(y.dy, y.dx));
+    });
+    const spread = Math.max(...headings) - Math.min(...headings);
+    expect(spread).toBeGreaterThan(0.3);
   });
 
-  it('knocks the skier over on contact and counts the wipeout; jumping does not help', () => {
-    const r = new Round(yetiOn(5));
+  function hitByYeti(seed: number, erase: 'all' | 'chunk' | 'none') {
+    const r = new Round(yetiOn(seed, { yeti: { ...DEFAULT_YETI, erase } }));
     while (r.phase === 'countdown') r.step(0);
-    // Park the skier on the first yeti's path, then wait (and try jumping).
-    const y = r.yetis[0];
-    const t = (240 - y.x0) * y.dx + (166 - y.y0) * y.dy;
-    r.skier.x = y.x0 + y.dx * t;
-    r.skier.y = y.y0 + y.dy * t;
+    // Paint a stroke, then stand in the yeti's way.
+    r.step(Btn.TogglePaint);
+    for (let i = 0; i < 40; i++) r.step(DIRS.N);
+    r.step(Btn.TogglePaint);
+    const painted = () => r.grid.cells.reduce((n, v) => n + (v ? 1 : 0), 0);
+    const before = painted();
     let hit = false;
     while (r.phase === 'playing' && !hit) {
+      const y = r.yetis.find((q) => q.phase === 'walking');
+      if (y) {
+        // Keep stepping into its path.
+        r.skier.x = y.x + y.dx * 14;
+        r.skier.y = y.y + y.dy * 14;
+      }
       r.step(r.playTicks % 40 === 0 ? Btn.Jump : 0);
       if (r.events.includes('yetiHit')) hit = true;
     }
+    return { r, hit, before, after: painted() };
+  }
+
+  it('knocks the skier over (no jumping over it) and erases the whole drawing by default', () => {
+    const { r, hit, before, after } = hitByYeti(5, 'all');
     expect(hit).toBe(true);
     expect(r.skier.mode).toBe('crashed');
     expect(r.yetiHits).toBe(1);
+    expect(before).toBeGreaterThan(50);
+    expect(after).toBe(0);
+    expect(r.score().accuracy).toBe(0);
+  });
+
+  it("erase 'none' keeps the drawing", () => {
+    const { hit, before, after } = hitByYeti(5, 'none');
+    expect(hit).toBe(true);
+    expect(after).toBe(before);
   });
 
   it('rounds with yetis still replay bit-for-bit from seed + inputs', () => {
@@ -96,6 +131,7 @@ describe('yeti crossings', () => {
     const r = new Round(cfg);
     while (r.phase === 'countdown') r.step(0);
     const moves = Object.values(DIRS);
+    r.step(Btn.TogglePaint);
     while (r.phase === 'playing') r.step(moves[Math.floor(r.playTicks / 45) % moves.length]);
     const replay = replayRound(cfg, r.inputLog);
     expect(hashBytes(replay.grid.cells)).toBe(hashBytes(r.grid.cells));

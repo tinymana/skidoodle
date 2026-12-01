@@ -55,6 +55,7 @@ Dev-only sprite/font preview: `npm run dev`, then open `/dev/sprites.html`.
 | Q                   | Cycle through the picture's colours (practice) |
 | P / Esc             | Pause / quit to title                    |
 | M                   | Mute                                     |
+| H / L (menu)        | Yeti Hall of Shame / switch player       |
 | \` (backtick)       | Developer tuning panel                   |
 
 Gamepad (standard mapping): stick/d-pad steer, A jump, B or RT brake, X paint toggle,

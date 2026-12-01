@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { Round } from '../src/game/round';
+import { goToFinish } from './autopilot';
 import { circlePoints, runBot, type Stroke } from './bot';
 import { config, SMILEY } from './helpers';
 import { dumpRound } from './dump';
@@ -30,6 +31,7 @@ describe('smiley template is completable', () => {
   it('an autopilot using only normal inputs reaches 90% within the time limit', () => {
     const r = new Round(config());
     runBot(r, smileyRoute(), 60, 8);
+    goToFinish(r);
     const s = r.score();
     // Report numbers for tuning.
     console.log(

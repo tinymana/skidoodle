@@ -16,7 +16,7 @@ import { createSkier, skisOnSnow, type SkierState, stepSkier } from '../ski/phys
 import { rasterizeTemplate, type TargetMasks } from '../templates/rasterize';
 import type { PictureTemplate } from '../templates/types';
 import { ARENA_HEIGHT, ARENA_WIDTH } from './constants';
-import { planYetis, stepYetis, type Yeti, YETI_RADIUS, type YetiEvent, type YetiSettings } from './yeti';
+import { planYetis, stepYetis, type Yeti, YETI_CHUNK_RADIUS, YETI_RADIUS, type YetiEvent, type YetiSettings } from './yeti';
 
 export type RoundPhase = 'countdown' | 'playing' | 'finished' | 'timeup';
 
@@ -41,7 +41,12 @@ export interface RoundConfig {
 
 export type RoundEvent =
   | 'countdownBeep' | 'go' | 'finish' | 'timeup' | 'paintOn' | 'paintOff' | 'color'
-  | 'station' | YetiEvent | 'yetiHit';
+  | 'station' | 'gateOpen' | 'gateClose' | YetiEvent | 'yetiHit';
+
+/** Default finish gate position (top centre) and its size. */
+export const DEFAULT_FINISH = { x: 240, y: 12 };
+export const GATE_HALF_WIDTH = 20;
+export const GATE_HALF_DEPTH = 8;
 
 /** How close (px) the skier's feet must come to a bucket to pick up its colour. */
 export const STATION_RADIUS = 9;
@@ -68,6 +73,11 @@ export class Round {
   /** Current brush: colour index 1..8, or ERASER (0). */
   color: number;
   finishTick: number | null = null;
+  /** Accuracy when the skier crossed the finish gate. */
+  finishAccuracy: number | null = null;
+  /** True while accuracy is at/above the threshold: the finish gate is open. */
+  gateOpen = false;
+  readonly finish: { x: number; y: number };
   bestAccuracy = 0;
   readonly inputLog: InputFrame[] = [];
   events: RoundEvent[] = [];
@@ -87,6 +97,7 @@ export class Round {
     this.prevX = this.skier.x;
     this.prevY = this.skier.y;
     this.color = colorIndex(t.colors[0]);
+    this.finish = t.finish ?? DEFAULT_FINISH;
     this.countdownTicks = Math.round(config.countdown * TICK_RATE);
     this.limitTicks = Math.round(config.timeLimit * TICK_RATE);
     const focus = pictureCentre(this.masks);
@@ -153,7 +164,7 @@ export class Round {
       this.events.push('color');
     }
 
-    this.events.push(...stepYetis(this.yetis, this.playTicks, this.config.yeti.speed));
+    this.events.push(...stepYetis(this.yetis, this.playTicks, this.config.yeti.speed, ARENA_WIDTH, ARENA_HEIGHT));
     this.movers.length = 0;
     for (const y of this.yetis) if (y.phase === 'walking') this.movers.push({ x: y.x, y: y.y, radius: YETI_RADIUS });
 
@@ -162,6 +173,9 @@ export class Round {
     if (s.events.includes('hitMover')) {
       this.yetiHits++;
       this.events.push('yetiHit');
+      // The yeti stomps on your artwork.
+      if (this.config.yeti.erase === 'all') this.grid.clear();
+      else if (this.config.yeti.erase === 'chunk') this.grid.stampDisc(s.x, s.y, YETI_CHUNK_RADIUS, 0);
     }
     // Paint buckets / eraser: ski through one (on the ground) to switch instantly.
     if (skisOnSnow(s)) {
@@ -184,9 +198,18 @@ export class Round {
 
     const acc = this.scorer.snapshot().accuracy;
     if (acc > this.bestAccuracy) this.bestAccuracy = acc;
-    if (acc >= this.config.threshold) {
+    // Reaching the threshold opens the finish gate; skiing through it stops the clock.
+    const open = acc >= this.config.threshold;
+    if (open !== this.gateOpen) {
+      this.gateOpen = open;
+      this.events.push(open ? 'gateOpen' : 'gateClose');
+    }
+    const atGate =
+      Math.abs(s.x - this.finish.x) <= GATE_HALF_WIDTH && Math.abs(s.y - this.finish.y) <= GATE_HALF_DEPTH;
+    if (open && atGate && s.mode !== 'crashed') {
       this.phase = 'finished';
       this.finishTick = this.playTicks;
+      this.finishAccuracy = acc;
       this.events.push('finish');
     } else if (this.playTicks >= this.limitTicks) {
       this.phase = 'timeup';

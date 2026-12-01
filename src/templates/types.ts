@@ -48,5 +48,7 @@ export interface PictureTemplate {
   stations: PaintStation[];
   obstacles: { kind: ObstacleKind; x: number; y: number }[];
   spawn: { x: number; y: number; headingDeg: number };
+  /** Finish gate centre (defaults to top-centre of the arena). */
+  finish?: { x: number; y: number };
   shapes: Shape[];
 }

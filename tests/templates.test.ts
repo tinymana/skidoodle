@@ -1,12 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import { ARENA_HEIGHT, ARENA_WIDTH } from '../src/game/constants';
-import { Round } from '../src/game/round';
+import { DEFAULT_FINISH, GATE_HALF_DEPTH, GATE_HALF_WIDTH, Round } from '../src/game/round';
 import { OBSTACLE_RADIUS } from '../src/ski/collision';
 import { CELL } from '../src/paint/grid';
 import { TEMPLATES } from '../src/templates/registry';
 import { rasterizeTemplate } from '../src/templates/rasterize';
-import { planRoute, touchUp } from './autopilot';
-import { runBot } from './bot';
+import { autopilot } from './autopilot';
 import { config } from './helpers';
 import { dumpRound } from './dump';
 
@@ -31,6 +30,16 @@ describe('picture library', () => {
       const m = rasterizeTemplate(t, ARENA_WIDTH, ARENA_HEIGHT);
       const cellAt = (x: number, y: number) => Math.floor(y / CELL) * m.cols + Math.floor(x / CELL);
 
+      it('keeps the finish gate clear of the picture', () => {
+        const f = t.finish ?? DEFAULT_FINISH;
+        for (let dy = -GATE_HALF_DEPTH; dy <= GATE_HALF_DEPTH; dy += 2)
+          for (let dx = -GATE_HALF_WIDTH; dx <= GATE_HALF_WIDTH; dx += 2) {
+            const x = f.x + dx, y = f.y + dy;
+            if (x < 0 || y < 0 || x >= ARENA_WIDTH || y >= ARENA_HEIGHT) continue;
+            expect(m.target[cellAt(x, y)] || m.tolerance[cellAt(x, y)], t.id).toBeFalsy();
+          }
+      });
+
       it('keeps buckets, obstacles and spawn clear of the picture', () => {
         for (const p of [...t.stations, ...t.obstacles, t.spawn]) {
           for (let dy = -10; dy <= 10; dy += 2)
@@ -52,8 +61,7 @@ describe('picture library', () => {
 
       it('is completable by the autopilot within its time limit', () => {
         const r = new Round(config({ template: t, timeLimit: t.timeLimit }));
-        runBot(r, planRoute(t), 55, 8);
-        touchUp(r, t);
+        autopilot(r, t);
         const s = r.score();
         console.log(
           `${t.id.padEnd(15)} tier ${t.tier}  ${r.phase.padEnd(8)} ${(s.accuracy * 100).toFixed(1)}%  t=${r.elapsedSeconds.toFixed(1)}s / ${t.timeLimit}s`,
