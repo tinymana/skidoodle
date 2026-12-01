@@ -17,7 +17,7 @@ import type { Yeti } from './yeti';
 import { leaderboard } from '../net';
 import { LeaderboardError, type Profile } from '../net/leaderboard';
 import { ARENA_HEIGHT, ARENA_WIDTH, HUD_HEIGHT, SCREEN_WIDTH } from './constants';
-import { Round } from './round';
+import { MIN_FINISH_ACCURACY, Round } from './round';
 import { type GameSettings, loadBest, type PersonalBest, saveBest } from './settings';
 
 interface Particle {
@@ -54,6 +54,8 @@ export class PlayScene {
   private shake = 0;
   /** Render-only: frames left of the yeti's roar pose / ROAR! bubble. */
   private roarFrames = 0;
+  /** Render-only: frames left of the "Paint more first!" bubble. */
+  private tooEarlyFrames = 0;
   /** Leaderboard submission status shown on the results panel. */
   submit: { color: string; text: string } = { color: '#808080', text: '' };
 
@@ -107,13 +109,20 @@ export class PlayScene {
     for (const e of r.events) {
       if (e === 'countdownBeep') this.sfx.countdown();
       else if (e === 'go') this.sfx.go();
-      else if (e === 'finish') this.sfx.finish();
+      else if (e === 'finish') {
+        if (r.qualified) this.sfx.finish();
+        else this.sfx.timeup();
+      }
       else if (e === 'timeup') this.sfx.timeup();
       else if (e === 'paintOn') this.sfx.paintOn();
       else if (e === 'paintOff') this.sfx.paintOff();
       else if (e === 'color') this.sfx.color();
       else if (e === 'station') this.sfx.splash();
       else if (e === 'gateOpen') this.sfx.gateOpen();
+      else if (e === 'finishTooEarly') {
+        this.sfx.wall();
+        this.tooEarlyFrames = 90;
+      }
       else if (e === 'gateClose') this.sfx.paintOff();
       else if (e === 'yetiCharge') this.sfx.growl();
       else if (e === 'yetiWarn') this.sfx.growl();
@@ -137,6 +146,7 @@ export class PlayScene {
     this.sfx.setScrape(r.phase === 'playing' && r.skier.mode === 'ski' ? sp : 0, r.skier.braking);
     if (this.shake > 0) this.shake--;
     if (this.roarFrames > 0) this.roarFrames--;
+    if (this.tooEarlyFrames > 0) this.tooEarlyFrames--;
   }
 
   private onEnd(): void {
@@ -145,7 +155,8 @@ export class PlayScene {
     const r = this.round;
     this.submitRun();
     const acc = r.finishAccuracy ?? r.score().accuracy;
-    const time = r.finishTick !== null ? r.finishTick / TICK_RATE : undefined;
+    // Only qualified finishes (90%+) set a best time.
+    const time = r.qualified && r.finishTick !== null ? r.finishTick / TICK_RATE : undefined;
     const prev = this.best;
     const better =
       !prev ||
@@ -166,11 +177,12 @@ export class PlayScene {
   private submitRun(): void {
     const r = this.round;
     if (!this.profile) {
-      this.submit = { color: '#808080', text: 'Guest run: sign in (L in the menu) to rank' };
+      this.submit = { color: '#808080', text: 'Guest run: sign in from the menu to rank' };
       return;
     }
     this.submit = { color: '#3858e8', text: 'Saving to the leaderboard...' };
-    const finished = r.phase === 'finished' && r.finishTick !== null;
+    // Only qualified finishes (90%+) are ranked; others still count rounds and yeti hits.
+    const finished = r.qualified && r.finishTick !== null;
     leaderboard()
       .submitRun(this.profile, {
         templateId: this.template.id,
@@ -188,7 +200,10 @@ export class PlayScene {
           this.submit = { color: '#f860c0', text: `TOP 3! ${parts.join(' & ')}` };
           this.sfx.record();
         } else {
-          this.submit = { color: '#20a838', text: finished ? 'Saved. Not top 3 yet!' : 'Saved.' };
+          this.submit = {
+            color: finished ? '#20a838' : '#808080',
+            text: finished ? 'Saved. Not top 3 yet!' : r.phase === 'finished' ? 'Under 90%: not ranked' : 'Saved.',
+          };
         }
       })
       .catch((e) => {
@@ -330,8 +345,10 @@ export class PlayScene {
   private drawGate(ctx: CanvasRenderingContext2D): void {
     const r = this.round;
     const { x, y } = r.finish;
-    const open = r.gateOpen || r.phase === 'finished';
-    const flag = open ? '#20a838' : '#e8202a';
+    const open = r.gateOpen || r.qualified;
+    // Grey: paint more first · Red: finishes unranked · Green: 90%+, ranked.
+    const armed = r.score().accuracy >= MIN_FINISH_ACCURACY || r.phase === 'finished';
+    const flag = open ? '#20a838' : armed ? '#e8202a' : '#a0a0a0';
     const wave = open && Math.floor(this.frame / 8) % 2 ? 1 : 0;
     for (const side of [-1, 1]) {
       const px = Math.round(x + side * 20);
@@ -353,7 +370,12 @@ export class PlayScene {
       ctx.fillStyle = '#c0c0c0';
       for (let i = -18; i < 19; i += 4) ctx.fillRect(Math.round(x + i), y + 7, 2, 1);
     }
-    drawTextAligned(ctx, 'FINISH', x, y - 6, 'center', open ? '#20a838' : '#a0a0a0');
+    drawTextAligned(ctx, 'FINISH', x, y - 6, 'center', open ? '#20a838' : armed ? '#000' : '#a0a0a0');
+    if (this.tooEarlyFrames > 0 && r.phase === 'playing') {
+      drawPanel(ctx, x - 70, y + 12, 140, 24, '#f8d800');
+      drawTextAligned(ctx, 'Paint more first!', x, y + 15, 'center', '#000');
+      drawTextAligned(ctx, `${Math.round(MIN_FINISH_ACCURACY * 100)}% needed to finish`, x, y + 25, 'center', '#404040');
+    }
   }
 
   private drawYetiWarning(ctx: CanvasRenderingContext2D, x: number, y: number): void {
@@ -418,7 +440,7 @@ export class PlayScene {
     const n = this.round.countdownNumber;
     drawPanel(ctx, 80, 60, 320, 62);
     drawTextAligned(ctx, `Paint the ${this.template.name}!`, 240, 70, 'center', '#000', 2);
-    drawTextAligned(ctx, `Reach ${Math.round(this.round.config.threshold * 100)}%, then ski through the FINISH gate`, 240, 92, 'center', '#404040');
+    drawTextAligned(ctx, `Ski through FINISH to end. ${Math.round(this.round.config.threshold * 100)}%+ gets ranked`, 240, 92, 'center', '#404040');
     drawTextAligned(ctx, this.touchHints ? 'Paint starts OFF: tap PAINT to paint' : 'Paint starts OFF: press E to paint · Space jump', 240, 104, 'center', '#3858e8');
     drawTextOutlined(ctx, String(n), 240, 140, 'center', '#e8202a', '#000', 6);
   }
@@ -432,7 +454,8 @@ export class PlayScene {
     const h = 276;
     drawPanel(ctx, x, y, w, h);
     const finished = r.phase === 'finished';
-    drawTextAligned(ctx, finished ? 'Masterpiece!' : "Time's up!", 240, y + 10, 'center', finished ? '#3858e8' : '#e8202a', 3);
+    const title = r.qualified ? 'Masterpiece!' : finished ? 'Finished!' : "Time's up!";
+    drawTextAligned(ctx, title, 240, y + 10, 'center', r.qualified ? '#3858e8' : finished ? '#f88010' : '#e8202a', 3);
 
     // Mini gallery: target vs. painting.
     const ty = y + 44;
@@ -454,7 +477,7 @@ export class PlayScene {
     const ly = ty + th + 20;
     const timeStr = finished && r.finishTick !== null ? formatTime(r.finishTick / TICK_RATE) : '--';
     const rows: Array<[string, string]> = [
-      ['Time', timeStr],
+      ['Time', timeStr + (finished && !r.qualified ? ' (under 90%)' : '')],
       ['Accuracy', `${((r.finishAccuracy ?? sc.accuracy) * 100).toFixed(1)}%`],
       ['Picture covered', `${(sc.coverage * 100).toFixed(1)}%`],
       ['Stray paint', `${sc.stray} cells`],

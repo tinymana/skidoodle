@@ -100,9 +100,13 @@ describe('yeti crossings', () => {
     while (r.phase === 'playing' && !hit) {
       const y = r.yetis.find((q) => q.phase === 'walking');
       if (y) {
-        // Keep stepping into its path.
-        r.skier.x = y.x + y.dx * 14;
-        r.skier.y = y.y + y.dy * 14;
+        // Keep stepping into its path (but not into the finish zone, which ends the round).
+        const tx = y.x + y.dx * 14;
+        const ty = y.y + y.dy * 14;
+        if (Math.abs(tx - r.finish.x) > 40 || ty > r.finish.y + 30) {
+          r.skier.x = tx;
+          r.skier.y = ty;
+        }
       }
       r.step(r.playTicks % 40 === 0 ? Btn.Jump : 0);
       if (r.events.includes('yetiHit')) hit = true;
@@ -148,7 +152,7 @@ describe('yeti crossings', () => {
     let closed = false;
     while (r.phase === 'playing' && !closed) {
       const y = r.yetis.find((q) => q.phase === 'walking');
-      if (y) { r.skier.x = y.x + y.dx * 14; r.skier.y = y.y + y.dy * 14; }
+      if (y && (Math.abs(y.x - r.finish.x) > 40 || y.y > r.finish.y + 40)) { r.skier.x = y.x + y.dx * 14; r.skier.y = y.y + y.dy * 14; }
       else { r.skier.x = 240; r.skier.y = 300; }
       r.step(0);
       if (r.events.includes('gateClose')) closed = true;

@@ -69,6 +69,7 @@ describe('picture library', () => {
         );
         if (process.env.BOT_DUMP) dumpRound(r, `${process.env.BOT_DUMP}/bot-${t.id}.ppm`);
         expect(r.phase).toBe('finished');
+        expect(r.qualified).toBe(true);
       });
     });
   }

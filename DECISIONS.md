@@ -141,7 +141,12 @@ the two leaderboards. **Revised 2026-12-01 (CD bug report "finish line doesn't s
 gate used to close whenever accuracy dipped below the threshold, so skiing up to it with paint on
 (the trail counts as stray paint) closed it just before you arrived. Now, once open, the gate
 **stays open**; only a yeti hit (which wipes your drawing) closes it. The paint trail still lowers
-the accuracy recorded at the finish, and a "Tip: paint off on the way!" hint shows while paint is on. Templates may override the gate position (`finish`); default top centre.
+the accuracy recorded at the finish, and a "Tip: paint off on the way!" hint shows while paint is on.
+**Revised again 2026-12-01 (CD decision):** the finish line **always ends the round** once you've
+painted at least 20% (below that it flashes "Paint more first!", which stops accidental 0%
+finishes, since the start position faces straight up at the gate). Finishes at 90%+ are ranked
+("Masterpiece!"); below 90% the round ends as "Finished! Under 90%: not ranked". Flag colours:
+grey = paint more first, red = finish unranked, green = 90%+ ranked. Templates may override the gate position (`finish`); default top centre.
 
 ### D-016 — Leaderboard and arcade profiles (creative director's idea; pulled forward from Phase 4)
 - Players sign in with **3 initials + a 6-digit PIN**. New initials are claimed on first use;

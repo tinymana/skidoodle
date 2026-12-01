@@ -41,12 +41,14 @@ export interface RoundConfig {
 
 export type RoundEvent =
   | 'countdownBeep' | 'go' | 'finish' | 'timeup' | 'paintOn' | 'paintOff' | 'color'
-  | 'station' | 'gateOpen' | 'gateClose' | YetiEvent | 'yetiHit';
+  | 'station' | 'gateOpen' | 'gateClose' | 'finishTooEarly' | YetiEvent | 'yetiHit';
 
 /** Default finish gate position (top centre) and its size. */
 export const DEFAULT_FINISH = { x: 240, y: 12 };
 export const GATE_HALF_WIDTH = 20;
 export const GATE_HALF_DEPTH = 8;
+/** Paint at least this much before the finish line counts (stops accidental 0% finishes). */
+export const MIN_FINISH_ACCURACY = 0.2;
 
 /** How close (px) the skier's feet must come to a bucket to pick up its colour. */
 export const STATION_RADIUS = 9;
@@ -78,6 +80,7 @@ export class Round {
   /** True while accuracy is at/above the threshold: the finish gate is open. */
   gateOpen = false;
   readonly finish: { x: number; y: number };
+  private wasAtGate = false;
   bestAccuracy = 0;
   readonly inputLog: InputFrame[] = [];
   events: RoundEvent[] = [];
@@ -119,6 +122,11 @@ export class Round {
 
   get elapsedSeconds(): number {
     return this.playTicks / TICK_RATE;
+  }
+
+  /** Finished through the gate at or above the accuracy threshold (counts for rankings). */
+  get qualified(): boolean {
+    return this.phase === 'finished' && this.finishAccuracy !== null && this.finishAccuracy >= this.config.threshold;
   }
 
   get remainingSeconds(): number {
@@ -210,7 +218,13 @@ export class Round {
     }
     const atGate =
       Math.abs(s.x - this.finish.x) <= GATE_HALF_WIDTH && Math.abs(s.y - this.finish.y) <= GATE_HALF_DEPTH;
-    if (open && atGate && s.mode !== 'crashed') {
+    // The finish line always ends the round (CD decision). Runs at/above the
+    // threshold are "qualified" (ranked); below it they finish unranked.
+    const enteredGate = atGate && !this.wasAtGate;
+    this.wasAtGate = atGate;
+    if (atGate && s.mode !== 'crashed' && acc < MIN_FINISH_ACCURACY) {
+      if (enteredGate) this.events.push('finishTooEarly');
+    } else if (atGate && s.mode !== 'crashed') {
       this.phase = 'finished';
       this.finishTick = this.playTicks;
       this.finishAccuracy = acc;

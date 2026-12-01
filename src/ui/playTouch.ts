@@ -72,7 +72,9 @@ function portraitResults(ctx: CanvasRenderingContext2D, a: Rect, scene: PlayScen
   const sc = r.score();
   const finished = r.phase === 'finished';
   drawPanel(ctx, 6, a.y + 4, a.w - 12, a.h - 10);
-  drawTextAligned(ctx, finished ? 'Masterpiece!' : "Time's up!", 240, a.y + 18, 'center', finished ? '#3858e8' : '#e8202a', 3);
+  const title = r.qualified ? 'Masterpiece!' : finished ? 'Finished!' : "Time's up!";
+  drawTextAligned(ctx, title, 240, a.y + 18, 'center', r.qualified ? '#3858e8' : finished ? '#f88010' : '#e8202a', 3);
+  if (finished && !r.qualified) drawTextAligned(ctx, 'Under 90%: not ranked', 240, a.y + 44, 'center', '#808080', 1);
   const rows: Array<[string, string]> = [
     ['Time', finished && r.finishTick !== null ? formatTime(r.finishTick / TICK_RATE) : '--'],
     ['Accuracy', `${((r.finishAccuracy ?? sc.accuracy) * 100).toFixed(1)}%`],

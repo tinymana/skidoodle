@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Changed
+- The finish line now always ends the round (once 20% is painted). 90%+ finishes are ranked;
+  lower finishes end as "Finished! Under 90%: not ranked". Flags show grey / red / green.
+
 ### Fixed
 - The finish gate could close just before you reached it if paint was still on (the trail
   lowered accuracy below 90%), so the clock never stopped. The gate now stays open once

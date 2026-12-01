@@ -16,9 +16,9 @@ Living design document. Approved mechanics must not change silently: propose cha
 2. Quick 3-2-1 countdown (1.8 s, a beep per number), then GO. **Paint starts off**: press E
    where you want your first stroke to begin.
 3. Ski over the guide to paint it. Live accuracy + timer in the HUD.
-4. Reach the threshold (default **90%**) → the **finish gate** opens at the top of the snow.
-   Ski through it to stop the clock (or keep painting first to raise accuracy). Once open it
-   stays open (only a yeti hit closes it); turn paint off on the way up to protect your accuracy.
+4. Ski through the **FINISH** gate at the top of the snow to stop the clock and end the round
+   (after painting at least 20%). At **90%+** the run is ranked ("Masterpiece!"); below that it
+   finishes unranked. Turn paint off on the way up to protect your accuracy.
 5. Otherwise the round ends at the time limit (smiley: **60 s**; each template sets its own).
 6. Results panel: target vs. your painting, time, accuracy, coverage, stray paint, best time.
 

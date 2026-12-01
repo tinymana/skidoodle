@@ -39,6 +39,7 @@ describe('smiley template is completable', () => {
     );
     if (process.env.BOT_DUMP) dumpRound(r, process.env.BOT_DUMP);
     expect(r.phase).toBe('finished');
+    expect(r.qualified).toBe(true);
     expect(r.elapsedSeconds).toBeLessThan(SMILEY.timeLimit);
   });
 

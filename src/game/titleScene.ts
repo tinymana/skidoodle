@@ -65,7 +65,7 @@ export class TitleScene {
     drawPanel(ctx, 110, 138, 260, 150);
     const blink = this.frame % 60 < 42;
     if (blink) drawTextAligned(ctx, '▶ Press ENTER to choose a picture', 240, 150, 'center', '#000');
-    drawTextAligned(ctx, 'Hit 90%, then race to the FINISH gate!', 240, 164, 'center', '#3858e8');
+    drawTextAligned(ctx, 'Paint it, then race to the FINISH!', 240, 164, 'center', '#3858e8');
     const lines: Array<[string, string]> = [
       ['WASD / Arrows', 'steer + push'],
       ['Shift', 'snowplow brake'],
@@ -111,7 +111,7 @@ export class TitleScene {
       'PAINT: paint on / off',
       'JUMP: hop without painting',
       'BRAKE: slow down, turn tight',
-      'Hit 90%, race to the FINISH!',
+      'Paint it, then race to the FINISH!',
     ];
     const ty = by + (L.mode === 'portrait' ? 110 : 80);
     const gap = L.mode === 'portrait' ? 28 : 18;

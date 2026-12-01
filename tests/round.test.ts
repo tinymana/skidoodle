@@ -151,14 +151,35 @@ describe('round flow', () => {
     expect(r.phase).toBe('finished');
     expect(r.finishTick).toBe(t + 1);
     expect(r.finishAccuracy).toBe(1);
+    expect(r.qualified).toBe(true);
   });
 
-  it('the finish gate does nothing while it is closed', () => {
+  it('crossing the finish below 90% still ends the round, but unranked', () => {
+    const r = new Round(config({ countdown: 0.1 }));
+    while (r.phase === 'countdown') r.step(0);
+    // Paint about half the picture.
+    let n = 0;
+    r.masks.target.forEach((c, i) => c && n++ % 2 === 0 && r.grid.set(i, c));
+    for (let i = 0; i < 90; i++) r.step(0);
+    r.skier.x = r.finish.x;
+    r.skier.y = r.finish.y;
+    r.step(0);
+    expect(r.phase).toBe('finished');
+    expect(r.finishTick).toBe(91);
+    expect(r.finishAccuracy!).toBeGreaterThan(0.2);
+    expect(r.finishAccuracy!).toBeLessThan(0.9);
+    expect(r.qualified).toBe(false);
+  });
+
+  it('with almost nothing painted, the finish line says "paint more first" instead of ending', () => {
     const r = new Round(config({ countdown: 0.1 }));
     while (r.phase === 'countdown') r.step(0);
     r.skier.x = r.finish.x;
     r.skier.y = r.finish.y;
     r.step(0);
     expect(r.phase).toBe('playing');
+    expect(r.events).toContain('finishTooEarly');
+    r.step(0);
+    expect(r.events).not.toContain('finishTooEarly'); // once per visit, not every tick
   });
 });
