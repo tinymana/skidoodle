@@ -22,6 +22,7 @@ are easy to change.
 | D-011 | Post-match replays, shown one player at a time | Approved (format); speed/call-out details proposed |
 | D-012 | Yeti crossings in every round (seeded, identical for all players) | Approved (2026-11-30) |
 | D-013 | Shorter rounds: 60 s smiley, 1.8 s countdown, paint starts off | Approved (2026-11-30) |
+| D-014 | Paint buckets switch colour instantly; eraser station; Q limited to the picture's colours | Approved (buckets, instant); rest proposed |
 
 ---
 
@@ -117,3 +118,12 @@ you're knocked over (it can't be jumped). It disrupts you mid-drawing; it does *
 - Yetis stay at **2 crossings per round** (previously "per 90 s") so a shorter round keeps both.
 - **Paint starts off.** Players press E where they want their first stroke, instead of leaving
   a stray line from the start position.
+
+### D-014 — Paint buckets and the eraser (Phase 2, Batch A)
+- **Approved by CD:** colour changes happen at paint buckets on the snow. **Instant** switch on
+  contact (keeps play fast). Buckets must be skied through on the ground; jumping skips them.
+- **Proposed:** every picture has one bucket per colour plus an **eraser station**; the eraser
+  turns your brush into an eraser until you ski through a bucket again.
+- **Proposed:** Q (practice only) cycles through the picture's own colours, not all eight.
+- **Proposed:** pictures start with their first colour loaded. Tier 1 time limits 45–60 s,
+  Tier 2 75 s (Flower 90 s); Tier 2 tolerance band 10 px.

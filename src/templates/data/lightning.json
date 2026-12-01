@@ -1,0 +1,98 @@
+{
+  "id": "lightning",
+  "name": "Lightning Bolt",
+  "tier": 1,
+  "timeLimit": 60,
+  "brushWidth": 12,
+  "tolerance": 8,
+  "colors": [
+    "orange"
+  ],
+  "stations": [
+    {
+      "color": "orange",
+      "x": 40,
+      "y": 120
+    },
+    {
+      "color": "eraser",
+      "x": 440,
+      "y": 120
+    }
+  ],
+  "obstacles": [
+    {
+      "kind": "tree",
+      "x": 26,
+      "y": 40
+    },
+    {
+      "kind": "smalltree",
+      "x": 56,
+      "y": 24
+    },
+    {
+      "kind": "tree",
+      "x": 452,
+      "y": 44
+    },
+    {
+      "kind": "tree",
+      "x": 30,
+      "y": 300
+    },
+    {
+      "kind": "smalltree",
+      "x": 424,
+      "y": 318
+    },
+    {
+      "kind": "tree",
+      "x": 454,
+      "y": 296
+    }
+  ],
+  "spawn": {
+    "x": 240,
+    "y": 318,
+    "headingDeg": -90
+  },
+  "shapes": [
+    {
+      "type": "line",
+      "closed": true,
+      "width": 6,
+      "color": "orange",
+      "points": [
+        [
+          272,
+          42
+        ],
+        [
+          172,
+          184
+        ],
+        [
+          234,
+          184
+        ],
+        [
+          198,
+          298
+        ],
+        [
+          320,
+          140
+        ],
+        [
+          256,
+          140
+        ],
+        [
+          302,
+          42
+        ]
+      ]
+    }
+  ]
+}

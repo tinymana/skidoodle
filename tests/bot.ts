@@ -12,6 +12,8 @@ export interface Stroke {
   paint: boolean;
   /** Target cruise speed (px/s) for this stroke. */
   speed?: number;
+  /** Optional per-point speed limits (e.g. slow down for sharp corners). */
+  speeds?: number[];
 }
 
 const DIR8: Array<[number, InputFrame]> = [
@@ -53,6 +55,7 @@ export function runBot(round: Round, strokes: Stroke[], cruise = 120, lookahead 
   let pi = 0;
   let wantPaint = strokes[0].paint;
   let pendingToggle = round.paintOn !== wantPaint;
+  let strokeTicks = 0;
   while (round.phase === 'playing' && si < strokes.length) {
     const s = round.skier;
     const pts = strokes[si].points;
@@ -72,14 +75,27 @@ export function runBot(round: Round, strokes: Stroke[], cruise = 120, lookahead 
     }
     const [tx, ty] = pts[ti];
     let f = dirInput(Math.atan2(ty - s.y, tx - s.x));
-    if (speedOf(s) > (strokes[si].speed ?? cruise)) f |= Btn.Brake;
+    // Speed limit: the lowest limit over the next few points (brake before corners).
+    let limit = strokes[si].speed ?? cruise;
+    const sp = strokes[si].speeds;
+    if (sp) for (let k = pi; k <= Math.min(sp.length - 1, ti + 4); k++) limit = Math.min(limit, sp[k]);
+    if (speedOf(s) > limit) f |= Btn.Brake;
     if (pendingToggle) {
       f |= Btn.TogglePaint;
       pendingToggle = false;
     }
     round.step(f);
+    strokeTicks++;
+    let len = 0;
+    for (let k = 1; k < pts.length; k++) len += Math.hypot(pts[k][0] - pts[k - 1][0], pts[k][1] - pts[k - 1][1]);
+    const giveUp = 360 + (len / 15) * 60; // 6 s + (length at 15 px/s)
     const [ex, ey] = pts[pts.length - 1];
-    if (pi >= pts.length - 2 && (ex - s.x) ** 2 + (ey - s.y) ** 2 < 36) {
+    // Done when close to the end, past the end, or (giving up) when stuck far too long.
+    const [px, py] = pts[Math.max(0, pts.length - 2)];
+    const past = pts.length > 1 && (s.x - ex) * (ex - px) + (s.y - ey) * (ey - py) > 0;
+    const near = (ex - s.x) ** 2 + (ey - s.y) ** 2 < (pts.length > 1 ? 64 : 36);
+    if ((pi >= pts.length - 2 && (near || (past && (ex - s.x) ** 2 + (ey - s.y) ** 2 < 400))) || strokeTicks > giveUp) {
+      strokeTicks = 0;
       si++;
       pi = 0;
       if (si < strokes.length && strokes[si].paint !== wantPaint) {

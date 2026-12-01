@@ -1,0 +1,110 @@
+{
+  "id": "star",
+  "name": "Star",
+  "tier": 1,
+  "timeLimit": 60,
+  "brushWidth": 12,
+  "tolerance": 8,
+  "colors": [
+    "yellow"
+  ],
+  "stations": [
+    {
+      "color": "yellow",
+      "x": 40,
+      "y": 120
+    },
+    {
+      "color": "eraser",
+      "x": 440,
+      "y": 120
+    }
+  ],
+  "obstacles": [
+    {
+      "kind": "tree",
+      "x": 26,
+      "y": 40
+    },
+    {
+      "kind": "smalltree",
+      "x": 56,
+      "y": 24
+    },
+    {
+      "kind": "tree",
+      "x": 452,
+      "y": 44
+    },
+    {
+      "kind": "tree",
+      "x": 30,
+      "y": 300
+    },
+    {
+      "kind": "smalltree",
+      "x": 424,
+      "y": 318
+    },
+    {
+      "kind": "tree",
+      "x": 454,
+      "y": 296
+    }
+  ],
+  "spawn": {
+    "x": 240,
+    "y": 318,
+    "headingDeg": -90
+  },
+  "shapes": [
+    {
+      "type": "line",
+      "closed": true,
+      "width": 6,
+      "color": "yellow",
+      "points": [
+        [
+          240.0,
+          52.0
+        ],
+        [
+          269.4,
+          133.5
+        ],
+        [
+          356.0,
+          136.3
+        ],
+        [
+          287.6,
+          189.5
+        ],
+        [
+          311.7,
+          272.7
+        ],
+        [
+          240.0,
+          224.0
+        ],
+        [
+          168.3,
+          272.7
+        ],
+        [
+          192.4,
+          189.5
+        ],
+        [
+          124.0,
+          136.3
+        ],
+        [
+          210.6,
+          133.5
+        ]
+      ]
+    }
+  ]
+}

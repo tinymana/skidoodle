@@ -22,8 +22,9 @@ export type Shape =
   /** Filled rectangle, or outline when `width` is given. */
   | { type: 'rect'; x: number; y: number; w: number; h: number; width?: number; color: PaintColorName };
 
+/** A paint bucket (switch to that colour) or the eraser station. */
 export interface PaintStation {
-  color: PaintColorName;
+  color: PaintColorName | 'eraser';
   x: number;
   y: number;
 }
@@ -43,7 +44,7 @@ export interface PictureTemplate {
   tolerance: number;
   /** Colours the picture needs. The first is the starting colour. */
   colors: PaintColorName[];
-  /** Colour-change stations (Phase 2). */
+  /** Paint buckets and eraser stations: ski through one to switch your skis to it. */
   stations: PaintStation[];
   obstacles: { kind: ObstacleKind; x: number; y: number }[];
   spawn: { x: number; y: number; headingDeg: number };

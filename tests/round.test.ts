@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { Btn } from '../src/engine/input';
 import { mulberry32 } from '../src/engine/rng';
 import { replayRound, Round } from '../src/game/round';
+import { getTemplate } from '../src/templates/registry';
 import { config, DIRS, hashBytes } from './helpers';
 
 describe('round flow', () => {
@@ -49,12 +50,64 @@ describe('round flow', () => {
     expect(painted()).toBe(before); // airborne: no paint
   });
 
-  it('Q cycles colours in practice', () => {
-    const r = new Round(config({ countdown: 0.1 }));
+  it("Q cycles through the picture's colours in practice", () => {
+    const t = getTemplate('christmas-tree'); // green, yellow, red
+    const r = new Round(config({ template: t, countdown: 0.1 }));
     while (r.phase === 'countdown') r.step(0);
-    const c0 = r.color;
-    r.step(Btn.CycleColor);
-    expect(r.color).not.toBe(c0);
+    const seen = [r.color];
+    for (let i = 0; i < 3; i++) {
+      r.step(Btn.CycleColor);
+      seen.push(r.color);
+    }
+    expect(seen).toEqual([3, 4, 1, 3]); // green → yellow → red → green
+  });
+
+  it('skiing through a paint bucket switches colour instantly; the eraser removes paint', () => {
+    const t = getTemplate('christmas-tree');
+    const r = new Round(config({ template: t, countdown: 0.1 }));
+    while (r.phase === 'countdown') r.step(0);
+    const red = t.stations.find((s) => s.color === 'red')!;
+    r.skier.x = red.x;
+    r.skier.y = red.y;
+    r.step(0);
+    expect(r.color).toBe(1); // red
+    expect(r.events).toContain('station');
+    // Paint a stroke, then erase it. (Teleports happen with paint off.)
+    r.skier.x = 240;
+    r.skier.y = 300;
+    r.skier.heading = 0;
+    r.step(0);
+    r.step(Btn.TogglePaint);
+    for (let i = 0; i < 20; i++) r.step(DIRS.E);
+    const painted = () => r.grid.cells.reduce((n, v) => n + (v ? 1 : 0), 0);
+    const before = painted();
+    expect(before).toBeGreaterThan(30);
+    const eraser = t.stations.find((s) => s.color === 'eraser')!;
+    r.skier.x = eraser.x;
+    r.skier.y = eraser.y;
+    r.skier.vx = r.skier.vy = 0;
+    r.step(Btn.TogglePaint); // paint off while we travel back
+    expect(r.color).toBe(0);
+    r.skier.x = 240;
+    r.skier.y = 300;
+    r.skier.vx = r.skier.vy = 0;
+    r.skier.heading = 0;
+    r.step(0);
+    r.step(Btn.TogglePaint);
+    for (let i = 0; i < 20; i++) r.step(DIRS.E);
+    expect(painted()).toBe(0);
+  });
+
+  it('a jumping skier does not pick up a bucket', () => {
+    const t = getTemplate('christmas-tree');
+    const r = new Round(config({ template: t, countdown: 0.1 }));
+    while (r.phase === 'countdown') r.step(0);
+    r.step(Btn.Jump);
+    const red = t.stations.find((s) => s.color === 'red')!;
+    r.skier.x = red.x;
+    r.skier.y = red.y;
+    r.step(0);
+    expect(r.color).toBe(3); // still green
   });
 
   it('is fully deterministic: replaying the input log reproduces the painting', () => {

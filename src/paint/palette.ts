@@ -34,3 +34,8 @@ export function colorIndex(name: PaintColorName): number {
 export function swatch(index: number): PaintSwatch {
   return SWATCHES[index - 1];
 }
+
+/** Display info for the current brush, including the eraser (index 0). */
+export function brushSwatch(index: number): { label: string; base: string } {
+  return index === 0 ? { label: 'Eraser', base: '#f878b8' } : swatch(index);
+}

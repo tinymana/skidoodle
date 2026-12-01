@@ -8,7 +8,18 @@
   "colors": [
     "blue"
   ],
-  "stations": [],
+  "stations": [
+    {
+      "color": "blue",
+      "x": 40,
+      "y": 120
+    },
+    {
+      "color": "eraser",
+      "x": 440,
+      "y": 120
+    }
+  ],
   "obstacles": [
     {
       "kind": "tree",

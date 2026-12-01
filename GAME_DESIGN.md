@@ -41,10 +41,14 @@ All values are tunable live in the dev tuning panel (`` ` ``) and defined in `sr
 
 - The skis lay a continuous trail (stamped along the path every half cell — no gaps at any speed).
 - Paint starts **off** each round. **E** toggles paint; jumping never paints. A dotted brush ring shows where you'd paint while off/airborne.
-- 8 colours: red, blue, green, yellow, orange, purple, pink, black. **Q** cycles them in practice.
+- 8 colours: red, blue, green, yellow, orange, purple, pink, black. **Q** cycles through the picture's colours in practice.
 - Brush width comes from the template (smiley: 12 px), adjustable in the tuning panel.
 - Trails stay for the whole round. Paint later in the round overwrites earlier paint.
-- Paint stations, eraser stations: Phase 2 (data format already reserves `stations`).
+- **Paint buckets** sit on the snow around the picture, one per colour the picture needs. Ski
+  through one (on the ground) and your skis switch to that colour **instantly** (D-014).
+  Jumping over a bucket doesn't pick it up.
+- The **eraser station** (a pink-and-blue eraser) turns your skis into an eraser: painting
+  removes paint, so you can fix mistakes. Ski through a bucket to paint again.
 
 ## Accuracy scoring (implemented)
 
@@ -69,6 +73,19 @@ accuracy = correct / (required + strayWeight × stray)      strayWeight default 
 inputs. At ~60 px/s it completes the smiley at 90% in ~18 s; rushing at 130 px/s drops it below
 80%. That's the intended speed-vs-accuracy tension. Humans should land around 30–60 s.
 
+## Picture library (12 of 30)
+
+| Tier | Pictures | Colours | Time |
+| ---- | -------- | ------- | ---- |
+| 1 Beginner | Smiley Face, Heart, Star, Circle, Lightning Bolt, Triangle | 1 each | 45–60 s |
+| 2 Easy | Christmas Tree, Snowman, Mushroom, Flower, Ice Cream Cone, Umbrella | 2–3 each | 75–90 s |
+
+Practice starts with a picture-select screen (thumbnail, tier, colours, time limit, best time).
+Every picture is checked by `tests/templates.test.ts`: buckets, trees and the start position are
+clear of the picture, every colour has a bucket, and an autopilot using normal inputs (visiting
+buckets and touching up missed spots) reaches 90% within the time limit. Autopilot times: Tier 1
+12–20 s, Tier 2 29–45 s. Players should take roughly 2–3× as long.
+
 ## Picture templates (data-driven)
 
 Templates are JSON files in `src/templates/data/`. Dropping a new file in that folder adds the
@@ -91,9 +108,12 @@ picture — no engine changes. Fields:
 Coordinates are arena pixels (480 × 336). Templates are validated at load
 (`src/templates/validate.ts`).
 
-**Authoring guidance (from Phase 1 testing):** keep outline widths about half the brush width, and
-size filled areas so one or two passes fill them at Tier 1–2. Small filled shapes demand very slow,
-tight turns.
+**Authoring guidance (from Phase 1 and 2 testing):** keep outline widths about half the brush width,
+and size filled areas so one or two passes fill them at Tier 1–2. Small filled shapes demand very
+slow, tight turns. Don't let shapes of different colours touch (overlaps count as wrong-colour
+paint). Keep the picture inside about x 110–370, y 40–300 so the edges stay free for buckets,
+trees and the start. Tier 2 uses a 10 px tolerance band (Tier 1: 8 px). Dense pictures with many
+tiny dots (e.g. snowman buttons) were cut back after autopilot testing.
 
 ## Yeti crossings (implemented — D-012)
 

@@ -21,8 +21,11 @@ Status key: ✅ done · 🟡 in progress / awaiting review · ⬜ not started
 
 ## Phase 2 — Arcade experience 🟡 (next)
 
-Original pixel-art assets · 8 selectable skiers · picture library (30 pictures, 5 tiers) ·
-paint & eraser stations · full title screen (menu, animated skiers, yeti) · sound & music ·
+- ✅ Batch A: paint buckets + eraser station, 12 pictures (Tiers 1–2), picture-select menu,
+  autopilot check for every picture
+
+Still to do: original pixel-art assets · 8 selectable skiers · picture library Tiers 3–5 (18 more) ·
+full title screen (menu, animated skiers, yeti) · sound & music ·
 practice mode menu · post-match gallery with export · **replays of how each painting was skied
 (D-011)** · remappable controls UI
 

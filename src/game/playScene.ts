@@ -2,12 +2,13 @@
 import type { Sfx } from '../audio/sfx';
 import { TICK_RATE } from '../engine/loop';
 import type { InputFrame } from '../engine/input';
-import { swatch } from '../paint/palette';
+import { brushSwatch } from '../paint/palette';
 import { drawText, drawTextAligned, drawTextOutlined } from '../render/font';
 import { PaintLayer, renderGuide, renderTargetThumb } from '../render/paintLayer';
 import { buildPropSprites } from '../render/sprites/props';
 import { buildSkierSprites, type SkierSprites } from '../render/sprites/skier';
 import { buildYetiSprites, type YetiSprites } from '../render/sprites/yeti';
+import { buildStationSprites, type StationSprites } from '../render/sprites/stations';
 import { drawSprite } from '../render/sprites/sprite';
 import { drawBar, drawPanel, formatTime } from '../render/ui';
 import { facing8, speedOf } from '../ski/physics';
@@ -31,6 +32,7 @@ const COUNTDOWN_SECONDS = 1.8;
 let skierSprites: SkierSprites | null = null;
 let propSprites: ReturnType<typeof buildPropSprites> | null = null;
 let yetiSprites: YetiSprites | null = null;
+let stationSprites: StationSprites | null = null;
 
 export class PlayScene {
   readonly round: Round;
@@ -71,6 +73,7 @@ export class PlayScene {
     skierSprites ??= buildSkierSprites();
     propSprites ??= buildPropSprites();
     yetiSprites ??= buildYetiSprites();
+    stationSprites ??= buildStationSprites();
     this.best = loadBest(template.id);
   }
 
@@ -100,6 +103,7 @@ export class PlayScene {
       else if (e === 'paintOn') this.sfx.paintOn();
       else if (e === 'paintOff') this.sfx.paintOff();
       else if (e === 'color') this.sfx.color();
+      else if (e === 'station') this.sfx.splash();
       else if (e === 'yetiWarn') this.sfx.growl();
       else if (e === 'yetiHit') {
         this.sfx.roar();
@@ -199,6 +203,9 @@ export class PlayScene {
       y: o.y,
       draw: () => drawSprite(ctx, propSprites![o.kind], o.x, o.y),
     }));
+    for (const st of this.template.stations) {
+      items.push({ y: st.y, draw: () => drawSprite(ctx, stationSprites![st.color], st.x, st.y) });
+    }
     for (const y of r.yetis) {
       if (y.phase === 'walking') items.push({ y: y.y, draw: () => this.drawYeti(ctx, y) });
     }
@@ -234,7 +241,7 @@ export class PlayScene {
     const s = r.skier;
     const sp = skierSprites!;
     // Brush preview ring when not laying paint, so players can aim.
-    if (!r.paintOn || s.mode === 'air') this.drawBrushRing(ctx, s.x, s.y, r.brushRadius, swatch(r.color).base);
+    if (!r.paintOn || s.mode === 'air') this.drawBrushRing(ctx, s.x, s.y, r.brushRadius, brushSwatch(r.color).base);
     if (s.mode === 'crashed') {
       drawSprite(ctx, sp.crash, s.x, s.y);
       return;
@@ -302,10 +309,10 @@ export class PlayScene {
     drawText(ctx, 'ACCURACY', 96, 3);
     const pct = `${Math.floor(sc.accuracy * 100)}%`;
     drawTextAligned(ctx, pct, 238, 3, 'right', sc.accuracy >= thr ? '#20a838' : '#000');
-    drawBar(ctx, 96, 13, 142, 6, sc.accuracy, swatch(r.color).base, thr);
+    drawBar(ctx, 96, 13, 142, 6, sc.accuracy, brushSwatch(r.color).base, thr);
 
     // Paint state.
-    const sw = swatch(r.color);
+    const sw = brushSwatch(r.color);
     ctx.fillStyle = '#000';
     ctx.fillRect(252, 4, 16, 16);
     ctx.fillStyle = r.paintOn ? sw.base : '#fff';

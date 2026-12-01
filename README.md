@@ -52,7 +52,7 @@ Dev-only sprite/font preview: `npm run dev`, then open `/dev/sprites.html`.
 | Shift               | Snowplow brake                           |
 | Space               | Jump (no paint while airborne)           |
 | E                   | Paint on / off                           |
-| Q                   | Cycle paint colour (practice)            |
+| Q                   | Cycle through the picture's colours (practice) |
 | P / Esc             | Pause / quit to title                    |
 | M                   | Mute                                     |
 | \` (backtick)       | Developer tuning panel                   |

@@ -117,6 +117,11 @@ export class Sfx {
   paintOn(): void { this.tone(660, 0.06, 'square', 0.15); this.tone(990, 0.08, 'square', 0.15, 0.05); }
   paintOff(): void { this.tone(660, 0.06, 'square', 0.15); this.tone(440, 0.08, 'square', 0.15, 0.05); }
   color(): void { this.tone(1200, 0.05, 'square', 0.12); }
+  /** Skied through a paint bucket. */
+  splash(): void {
+    this.noise(0.18, 2500, 0.25);
+    this.tone(500, 0.12, 'square', 0.15, 0, 1100);
+  }
   select(): void { this.tone(760, 0.05, 'square', 0.15); }
   finish(): void {
     [523, 659, 784, 1047, 784, 1047].forEach((f, i) => this.tone(f, 0.16, 'square', 0.22, i * 0.11));

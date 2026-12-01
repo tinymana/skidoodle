@@ -8,7 +8,7 @@ import { Btn, type InputFrame } from '../engine/input';
 import { TICK_RATE } from '../engine/loop';
 import { PI } from '../engine/dmath';
 import { CELL, PaintGrid } from '../paint/grid';
-import { colorIndex, PAINT_COLORS } from '../paint/palette';
+import { colorIndex } from '../paint/palette';
 import { Scorer, type ScoreParams, type ScoreSnapshot } from '../paint/scoring';
 import type { Arena, Mover } from '../ski/collision';
 import type { SkiParams } from '../ski/params';
@@ -39,7 +39,14 @@ export interface RoundConfig {
   yeti: YetiSettings;
 }
 
-export type RoundEvent = 'countdownBeep' | 'go' | 'finish' | 'timeup' | 'paintOn' | 'paintOff' | 'color' | YetiEvent | 'yetiHit';
+export type RoundEvent =
+  | 'countdownBeep' | 'go' | 'finish' | 'timeup' | 'paintOn' | 'paintOff' | 'color'
+  | 'station' | YetiEvent | 'yetiHit';
+
+/** How close (px) the skier's feet must come to a bucket to pick up its colour. */
+export const STATION_RADIUS = 9;
+/** Colour value meaning "eraser" (stamping it clears paint). */
+export const ERASER = 0;
 
 export class Round {
   readonly arena: Arena;
@@ -58,6 +65,7 @@ export class Round {
   playTicks = 0;
   /** Paint starts OFF: players choose where their first stroke begins (press E). */
   paintOn = false;
+  /** Current brush: colour index 1..8, or ERASER (0). */
   color: number;
   finishTick: number | null = null;
   bestAccuracy = 0;
@@ -138,7 +146,10 @@ export class Round {
       this.events.push(this.paintOn ? 'paintOn' : 'paintOff');
     }
     if (input & Btn.CycleColor && this.config.freeColorCycle) {
-      this.color = (this.color % PAINT_COLORS.length) + 1;
+      // Practice: cycle through the picture's colours.
+      const list = this.config.template.colors.map(colorIndex);
+      const i = list.indexOf(this.color);
+      this.color = list[(i + 1) % list.length];
       this.events.push('color');
     }
 
@@ -151,6 +162,19 @@ export class Round {
     if (s.events.includes('hitMover')) {
       this.yetiHits++;
       this.events.push('yetiHit');
+    }
+    // Paint buckets / eraser: ski through one (on the ground) to switch instantly.
+    if (skisOnSnow(s)) {
+      for (const st of this.config.template.stations) {
+        const dx = s.x - st.x;
+        const dy = s.y - st.y;
+        if (dx * dx + dy * dy > STATION_RADIUS * STATION_RADIUS) continue;
+        const c = st.color === 'eraser' ? ERASER : colorIndex(st.color);
+        if (c !== this.color) {
+          this.color = c;
+          this.events.push('station');
+        }
+      }
     }
     if (this.paintOn && skisOnSnow(s)) {
       this.grid.stampSegment(this.prevX, this.prevY, s.x, s.y, this.brushRadius, this.color);

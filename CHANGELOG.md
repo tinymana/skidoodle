@@ -3,6 +3,12 @@
 ## [Unreleased]
 
 ### Added
+- Phase 2 Batch A: paint buckets (instant colour switch) and an eraser station on every picture.
+- 11 new pictures: Heart, Star, Circle, Lightning Bolt, Triangle (Tier 1); Christmas Tree,
+  Snowman, Mushroom, Flower, Ice Cream Cone, Umbrella (Tier 2).
+- Picture-select menu for practice (thumbnail, tier, colours, time limit, best time).
+- Autopilot route planner that checks every picture is completable, including bucket trips and
+  touch-ups; layout checks keep buckets, trees and the start clear of each picture.
 - Yeti crossings: twice per 90 s round a yeti walks through the picture; touching it knocks you
   over. Seeded and deterministic (same yeti for every player), with a YETI! warning and growl
   1.5 s ahead, ROAR! on contact, and a "Yeti wipeouts" stat. Tunable in the dev panel.
@@ -13,6 +19,8 @@
 - Smiley round shortened from 90 s to 60 s; 3-2-1 countdown sped up from 3 s to 1.8 s (D-013).
 - Paint now starts off each round; press E to begin painting (D-013).
 - Yeti crossings are now set per round (default 2) instead of per 90 s.
+- Q now cycles through the current picture's colours only.
+- After a round, Esc returns to the picture menu.
 - Project website for GitHub Pages: home page, playable game at `/play/`, and a dev-notes viewer
   (`/notes/`) that renders the `devlog/` entries and project docs.
 - GitHub Actions workflow to test, build and deploy the site on every push to `main`.
