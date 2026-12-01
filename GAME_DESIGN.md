@@ -17,7 +17,8 @@ Living design document. Approved mechanics must not change silently: propose cha
    where you want your first stroke to begin.
 3. Ski over the guide to paint it. Live accuracy + timer in the HUD.
 4. Reach the threshold (default **90%**) → the **finish gate** opens at the top of the snow.
-   Ski through it to stop the clock (or keep painting first to raise accuracy).
+   Ski through it to stop the clock (or keep painting first to raise accuracy). Once open it
+   stays open (only a yeti hit closes it); turn paint off on the way up to protect your accuracy.
 5. Otherwise the round ends at the time limit (smiley: **60 s**; each template sets its own).
 6. Results panel: target vs. your painting, time, accuracy, coverage, stray paint, best time.
 

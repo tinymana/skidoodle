@@ -5,7 +5,8 @@ import { OBSTACLE_RADIUS } from '../src/ski/collision';
 import { CELL } from '../src/paint/grid';
 import { TEMPLATES } from '../src/templates/registry';
 import { rasterizeTemplate } from '../src/templates/rasterize';
-import { autopilot } from './autopilot';
+import { autopilot, planRoute, touchUp } from './autopilot';
+import { runBot } from './bot';
 import { config } from './helpers';
 import { dumpRound } from './dump';
 
@@ -71,4 +72,20 @@ describe('picture library', () => {
       });
     });
   }
+
+  it('skiing to the finish gate with paint still ON still stops the clock (regression)', () => {
+    for (const id of ['circle', 'heart', 'smiley', 'christmas-tree']) {
+      const t = TEMPLATES.find((x) => x.id === id)!;
+      const r = new Round(config({ template: t, timeLimit: t.timeLimit }));
+      runBot(r, planRoute(t), 55, 8);
+      touchUp(r, t);
+      expect(r.gateOpen, id).toBe(true);
+      runBot(r, [
+        { points: [[r.skier.x, r.skier.y]], paint: true, speed: 80 },
+        { points: [[r.finish.x, r.finish.y + 40], [r.finish.x, r.finish.y - 2]], paint: true, speed: 80 },
+      ], 80, 8);
+      expect(r.phase, id).toBe('finished');
+      expect(r.finishAccuracy!, id).toBeLessThan(r.bestAccuracy); // the trail cost accuracy
+    }
+  });
 });

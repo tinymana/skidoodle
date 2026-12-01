@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+### Fixed
+- The finish gate could close just before you reached it if paint was still on (the trail
+  lowered accuracy below 90%), so the clock never stopped. The gate now stays open once
+  reached; only a yeti hit closes it. Added a "paint off on the way" tip.
+- On phones, the title screen now starts on any tap.
+
 ### Added
 - Phones and tablets: portrait and landscape layouts, on-screen joystick + PAINT/JUMP/BRAKE/pause,
   big HUD in portrait, tappable menus, on-screen keypad for sign-in. Desktop unchanged (D-018).

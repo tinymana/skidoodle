@@ -199,7 +199,11 @@ export class Round {
     const acc = this.scorer.snapshot().accuracy;
     if (acc > this.bestAccuracy) this.bestAccuracy = acc;
     // Reaching the threshold opens the finish gate; skiing through it stops the clock.
-    const open = acc >= this.config.threshold;
+    // Once open it STAYS open (paint trailed on the way to the gate lowers your
+    // accuracy score but can't lock you out). Only a yeti hit, which wipes your
+    // drawing, closes it again.
+    const hitByYeti = this.events.includes('yetiHit');
+    const open = this.gateOpen ? !hitByYeti : acc >= this.config.threshold;
     if (open !== this.gateOpen) {
       this.gateOpen = open;
       this.events.push(open ? 'gateOpen' : 'gateClose');

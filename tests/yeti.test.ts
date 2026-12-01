@@ -138,4 +138,23 @@ describe('yeti crossings', () => {
     expect(replay.yetiHits).toBe(r.yetiHits);
     expect(replay.skier.x).toBe(r.skier.x);
   });
+
+  it('a yeti hit closes an open finish gate (your drawing is gone)', () => {
+    const r = new Round(yetiOn(5));
+    while (r.phase === 'countdown') r.step(0);
+    r.masks.target.forEach((c, i) => c && r.grid.set(i, c));
+    r.step(0);
+    expect(r.gateOpen).toBe(true);
+    let closed = false;
+    while (r.phase === 'playing' && !closed) {
+      const y = r.yetis.find((q) => q.phase === 'walking');
+      if (y) { r.skier.x = y.x + y.dx * 14; r.skier.y = y.y + y.dy * 14; }
+      else { r.skier.x = 240; r.skier.y = 300; }
+      r.step(0);
+      if (r.events.includes('gateClose')) closed = true;
+    }
+    expect(closed).toBe(true);
+    expect(r.gateOpen).toBe(false);
+    expect(r.yetiHits).toBe(1);
+  });
 });

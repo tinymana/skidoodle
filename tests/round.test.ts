@@ -135,10 +135,13 @@ describe('round flow', () => {
     expect(r.gateOpen).toBe(true);
     for (let i = 0; i < 60; i++) r.step(0);
     expect(r.phase).toBe('playing'); // still running until the gate
-    // Losing accuracy closes the gate again.
-    r.grid.clear();
+    // Stray paint on the way to the gate lowers accuracy but doesn't lock the gate.
+    for (let i = 0; i < r.grid.cells.length; i += 3) if (!r.masks.target[i] && !r.masks.tolerance[i]) r.grid.set(i, 1);
     r.step(0);
-    expect(r.events).toContain('gateClose');
+    expect(r.score().accuracy).toBeLessThan(0.9);
+    expect(r.gateOpen).toBe(true);
+    expect(r.events).not.toContain('gateClose');
+    r.grid.clear();
     r.masks.target.forEach((c, i) => c && r.grid.set(i, c));
     r.step(0);
     const t = r.playTicks;

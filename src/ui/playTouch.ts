@@ -36,7 +36,7 @@ export function renderPlayTouch(ctx: CanvasRenderingContext2D, L: Layout, scene:
     ctx.fillStyle = r.paintOn ? sw.base : '#fff';
     ctx.fillRect(10, 402, 18, 18);
     drawText(ctx, `${sw.label} · ${r.paintOn ? 'PAINT ON' : 'PAINT OFF'}`, 38, 404, r.paintOn ? '#000' : '#e8202a', 2);
-    if (r.gateOpen && r.phase === 'playing') drawTextAligned(ctx, 'GO TO FINISH!', 470, 404, 'right', '#20a838', 2);
+    if (r.gateOpen && r.phase === 'playing') drawTextAligned(ctx, r.paintOn ? 'FINISH! (PAINT OFF?)' : 'GO TO FINISH!', 470, 404, 'right', '#20a838', r.paintOn ? 1 : 2);
 
     const area: Rect = { x: 0, y: 432, w: L.vw, h: L.vh - 432 };
     if (results) return portraitResults(ctx, area, scene, act);

@@ -270,8 +270,9 @@ export class PlayScene {
     this.drawHud(ctx);
 
     if (r.phase === 'playing' && r.gateOpen && this.frame % 40 < 30) {
-      drawPanel(ctx, 140, HUD_HEIGHT + 26, 200, 16, '#20a838');
+      drawPanel(ctx, 130, HUD_HEIGHT + 26, 220, r.paintOn ? 26 : 16, '#20a838');
       drawTextAligned(ctx, 'GATE OPEN! Ski to the FINISH', 240, HUD_HEIGHT + 31, 'center', '#fff');
+      if (r.paintOn) drawTextAligned(ctx, this.touchHints ? 'Tip: PAINT off on the way!' : 'Tip: paint off (E) on the way!', 240, HUD_HEIGHT + 41, 'center', '#f8d800');
     }
     if (r.phase === 'countdown') this.drawCountdown(ctx);
     else if (r.phase === 'playing' && r.elapsedSeconds < 0.6) {

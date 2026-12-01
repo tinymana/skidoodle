@@ -137,8 +137,11 @@ superseded by D-017: a hit now erases your whole drawing.)
 Reaching the accuracy threshold no longer ends the round. It **opens the finish gate** (two
 slalom flags at the top of the snow, "GATE OPEN!" banner, jingle); the clock stops when you ski
 through it. You can keep painting first to raise accuracy: a speed-vs-accuracy choice that feeds
-the two leaderboards. If accuracy drops below the threshold (e.g. a yeti erases your drawing) the
-gate closes again. Templates may override the gate position (`finish`); default top centre.
+the two leaderboards. **Revised 2026-12-01 (CD bug report "finish line doesn't stop time"):** the
+gate used to close whenever accuracy dipped below the threshold, so skiing up to it with paint on
+(the trail counts as stray paint) closed it just before you arrived. Now, once open, the gate
+**stays open**; only a yeti hit (which wipes your drawing) closes it. The paint trail still lowers
+the accuracy recorded at the finish, and a "Tip: paint off on the way!" hint shows while paint is on. Templates may override the gate position (`finish`); default top centre.
 
 ### D-016 — Leaderboard and arcade profiles (creative director's idea; pulled forward from Phase 4)
 - Players sign in with **3 initials + a 6-digit PIN**. New initials are claimed on first use;
