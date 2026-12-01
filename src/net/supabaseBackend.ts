@@ -31,7 +31,12 @@ export class SupabaseBackend implements LeaderboardBackend {
     try {
       res = await fetch(`${this.url}/rest/v1/rpc/${fn}`, {
         method: 'POST',
-        headers: { apikey: this.key, Authorization: `Bearer ${this.key}`, 'Content-Type': 'application/json' },
+        headers: {
+          apikey: this.key,
+          // Legacy JWT anon keys also go in Authorization; new sb_publishable_ keys must not.
+          ...(this.key.startsWith('eyJ') ? { Authorization: `Bearer ${this.key}` } : {}),
+          'Content-Type': 'application/json',
+        },
         body: JSON.stringify(args),
       });
     } catch {
@@ -40,7 +45,8 @@ export class SupabaseBackend implements LeaderboardBackend {
     const body = await res.json().catch(() => null);
     if (!res.ok) {
       const msg = String((body as { message?: string } | null)?.message ?? '');
-      const code = KNOWN.find((k) => msg.includes(k)) ?? 'network';
+      // 4xx = the server understood and refused (bad input / rule broken), not "offline".
+      const code = KNOWN.find((k) => msg.includes(k)) ?? (res.status >= 400 && res.status < 500 ? 'invalid' : 'network');
       throw new LeaderboardError(code, msg || res.statusText);
     }
     const err = (body as { error?: string } | null)?.error;

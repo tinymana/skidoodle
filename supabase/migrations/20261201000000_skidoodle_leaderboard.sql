@@ -24,6 +24,7 @@ create table if not exists public.skidoodle_players (
   last_run_at timestamptz,
   created_at timestamptz not null default now()
 );
+comment on table public.skidoodle_players is 'Ski Doodle arcade profiles (3 initials + bcrypt PIN hash) and lifetime stats. Access only via skidoodle_* functions.';
 
 create table if not exists public.skidoodle_runs (
   id bigint generated always as identity primary key,
@@ -37,9 +38,11 @@ create table if not exists public.skidoodle_runs (
   created_at timestamptz not null default now(),
   check (not finished or time_ms is not null)
 );
+comment on table public.skidoodle_runs is 'Ski Doodle rounds played (one row per round). Access only via skidoodle_* functions.';
 
 create index if not exists skidoodle_runs_board_idx
   on public.skidoodle_runs (template_id, player_id) where finished;
+create index if not exists skidoodle_runs_player_idx on public.skidoodle_runs (player_id);
 
 alter table public.skidoodle_players enable row level security;
 alter table public.skidoodle_runs enable row level security;

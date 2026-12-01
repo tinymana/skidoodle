@@ -15,6 +15,9 @@ major design decisions.
   tappable menus), while keeping desktop keyboard/gamepad play great. Test phone viewports
   (e.g. 390×844 portrait, 844×390 landscape) for every UI change.
 
+## Glossary
+- **prod gen** = procedurally generated (the CD's term, used across all projects).
+
 ## Engineering rules
 - The simulation must stay deterministic: fixed tick (`engine/loop.ts`), input via `InputFrame`
   bitmasks, `dsin/dcos` from `engine/dmath.ts` (never `Math.sin/cos/atan2`) and no

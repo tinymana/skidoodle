@@ -3,6 +3,7 @@
 ## [Unreleased]
 
 ### Added
+- The leaderboard is now online and shared (Supabase project `tiny-mana-jams`).
 - Finish gate: reaching 90% opens it; skiing through it stops the clock (D-015).
 - Leaderboard: sign in with 3 initials + 6-digit PIN; top 3 fastest and most accurate per
   picture in the menu; results announce top-3 places; Yeti Hall of Shame (H) (D-016).

@@ -22,7 +22,7 @@ Status key: ✅ done · 🟡 in progress / awaiting review · ⬜ not started
 ## Phase 2 — Arcade experience 🟡 (next)
 
 - ✅ Finish gate, meaner yeti (erases your drawing), leaderboard with initials + PIN and the
-  Yeti Hall of Shame (pulled forward from Phase 4; online hosting awaiting approval)
+  Yeti Hall of Shame (pulled forward from Phase 4; online via Supabase)
 - 🟡 Mobile-first layout + touch controls (D-018, approach awaiting approval)
 - ✅ Batch A: paint buckets + eraser station, 12 pictures (Tiers 1–2), picture-select menu,
   autopilot check for every picture
@@ -34,6 +34,7 @@ practice mode menu · post-match gallery with export · **replays of how each pa
 
 ## Phase 3 — Multiplayer ⬜
 
+Prod gen (procedurally generated) pictures for online matches (D-019) ·
 Private rooms · numeric PINs · 2–8 players · synchronized rounds · live progress ·
 replays of every player, one at a time, in the post-match gallery ·
 results · rematches · reconnection · server-validated scoring

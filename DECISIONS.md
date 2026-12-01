@@ -24,9 +24,10 @@ are easy to change.
 | D-013 | Shorter rounds: 60 s smiley, 1.8 s countdown, paint starts off | Approved (2026-11-30) |
 | D-014 | Paint buckets switch colour instantly; eraser station; Q limited to the picture's colours | Approved (buckets, instant); rest proposed |
 | D-015 | Finish gate: 90% opens it, skiing through stops the clock | Approved (CD idea) |
-| D-016 | Leaderboard: 3 initials + 6-digit PIN; top 3 fastest + top 3 most accurate per picture; Yeti Hall of Shame | Approved (CD idea); online hosting awaiting approval |
+| D-016 | Leaderboard: 3 initials + 6-digit PIN; top 3 fastest + top 3 most accurate per picture; Yeti Hall of Shame | Approved; online on Supabase `tiny-mana-jams` (2026-12-01) |
 | D-017 | Yeti hit erases the whole drawing; yeti meanders, pauses and charges | Approved (CD idea) |
-| D-018 | Mobile-first: one responsive version, phone portrait + landscape | Open: approach proposed |
+| D-018 | Mobile-first: one responsive version, phone portrait + landscape | Approved (2026-12-01) |
+| D-019 | Online multiplayer uses prod gen (procedurally generated) pictures | Approved direction (Phase 3) |
 
 ---
 
@@ -148,8 +149,10 @@ gate closes again. Templates may override the gate position (`finish`); default 
   in `supabase/migrations/`: tables locked behind RLS, access only through SECURITY DEFINER
   functions, bcrypt-hashed PINs, 5-strike lockout, per-player rate limit. Tested against a real
   Postgres (PGlite) before any deployment.
-- **Awaiting approval:** apply the migration to the existing `tiny-mana-jams` Supabase project
-  (free; adds only `skidoodle_*` tables/functions) and commit its public URL + publishable key.
+- **Approved and live (2026-12-01):** the migration is applied to the existing `tiny-mana-jams`
+  Supabase project (free; adds only `skidoodle_*` tables/functions; nothing else touched). The
+  public URL + publishable key are in `src/net/config.ts`. Verified end to end from a browser;
+  test data removed.
 - Known limitation: scores are client-reported until Phase 3 adds server-side replay validation.
   3-letter initials allow only 17,576 players (first come, first served).
 
@@ -161,7 +164,7 @@ gate closes again. Templates may override the gate position (`finish`); default 
   seeded/deterministic, so every player in a round meets the same yeti.
 - The crash/roar animation is kept as-is (CD: "love the crash yeti animation").
 
-### D-018 — Mobile-first (OPEN — creative director's direction, approach proposed)
+### D-018 — Mobile-first (APPROVED 2026-12-01)
 CD direction: most players are on phones; every project must fit 9:16 portrait and landscape.
 Desktop play is loved as-is. Proposal for Ski Doodle: **one responsive version**, not two.
 Desktop stays exactly as it is; phones get touch controls and a layout per orientation:
@@ -172,3 +175,10 @@ Desktop stays exactly as it is; phones get touch controls and a layout per orien
 - Menus and the sign-in screen become tappable (on-screen letter/number pad).
 - A scrolling world with a minimap fits the future SkiFree-style survival game better than this
   painting game, where seeing the whole picture is the point.
+
+### D-019 — Prod gen pictures for online multiplayer (creative director's direction)
+**Glossary:** the CD uses **"prod gen"** to mean **procedurally generated**.
+Online multiplayer matches should paint **prod gen pictures**: a fresh, seeded picture each
+match (e.g. combinations of shapes and symbols), identical for every player in the room, plus
+the hand-made library for regular rounds. Design to be detailed when Phase 3 starts; the existing
+JSON shape format and round seeds already support it (generate a template from the match seed).

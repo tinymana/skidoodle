@@ -130,8 +130,7 @@ yeti. The results screen counts **Yeti wipeouts**. Tunable: crossings per round,
 Sign in with 3 initials and a 6-digit PIN (Esc plays as a guest, unranked). Each picture keeps a
 **top 3 fastest** and **top 3 most accurate** (best run per player, finish-gate runs only), shown
 in the picture menu and announced on the results screen ("TOP 3! #1 FASTEST"). **H** in the menu
-opens the **Yeti Hall of Shame**. Runs are stored on this device until the online leaderboard is
-switched on.
+opens the **Yeti Hall of Shame**. Boards are shared online (Supabase).
 
 ## Replays (planned — D-011)
 
